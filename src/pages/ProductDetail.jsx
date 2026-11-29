@@ -275,7 +275,7 @@ export default function ProductDetail() {
                   ? <p className="text-gray-600 whitespace-pre-line">{product.ingredients}</p>
                   : <p className="text-gray-500">Ingredient details for this product will be added soon.</p>}
                 <div className="mt-6 p-4 bg-green-50 rounded-xl">
-                  <div className="text-green-700 text-sm font-medium">✓ No Artificial Colors &nbsp; ✓ No Added Preservatives &nbsp; ✓ 100% Natural</div>
+                  <div className="text-green-700 text-sm font-medium">✓ No Artificial Colors &nbsp; ✓ No Added Preservatives &nbsp; ✓ 99.99% Natural</div>
                 </div>
               </div>
             )}

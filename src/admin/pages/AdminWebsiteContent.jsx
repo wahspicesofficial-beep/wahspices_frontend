@@ -167,7 +167,7 @@ const LOCATION_FIELDS = [
 function HeaderEditor({ d, set }) {
   return (
     <div className="space-y-4">
-      <StringList label="Announcement bar items" hint="Shown in the green top bar, separated by “ | ”." items={d.announcementItems} onChange={(v) => set({ announcementItems: v })} placeholder="🌿 100% Natural Ingredients" />
+      <StringList label="Announcement bar items" hint="Shown in the green top bar, separated by “ | ”." items={d.announcementItems} onChange={(v) => set({ announcementItems: v })} placeholder="🌿 99.99% Natural Ingredients" />
       <ObjectList label="Top bar links (Help Desk, Track Order …)" items={d.topLinks} onChange={(v) => set({ topLinks: v })} fields={LINK_FIELDS} newItem={{ label: '', path: '/' }} addLabel="Add link" itemTitle={(x) => x.label || 'New link'} />
       <Toggle label="Show the store phone number in the top bar (number comes from Settings → General)" checked={d.showPhone !== false} onChange={(v) => set({ showPhone: v })} />
       <ObjectList label="Main menu links (after Home and Products)" hint="Use site paths such as /blog." items={d.navLinks} onChange={(v) => set({ navLinks: v })} fields={LINK_FIELDS} newItem={{ label: '', path: '/' }} addLabel="Add menu link" itemTitle={(x) => x.label || 'New link'} />
@@ -181,7 +181,7 @@ function FooterEditor({ d, set }) {
   return (
     <div className="space-y-4">
       <Text label="Brand description" multiline value={d.description} onChange={(v) => set({ description: v })} />
-      <StringList label="Trust badges" items={d.badges} onChange={(v) => set({ badges: v })} placeholder="100% Natural" />
+      <StringList label="Trust badges" items={d.badges} onChange={(v) => set({ badges: v })} placeholder="99.99% Natural" />
       <ObjectList
         label="Link columns"
         items={d.columns}

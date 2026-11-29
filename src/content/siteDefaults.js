@@ -81,7 +81,7 @@ export const DEFAULT_BLOCKS = {
   },
   "header": {
     "announcementItems": [
-      "🌿 100% Natural Ingredients",
+      "🌿 99.99% Natural Ingredients",
       "No Added Preservatives",
       "Made in India 🇮🇳"
     ],
@@ -122,7 +122,7 @@ export const DEFAULT_BLOCKS = {
   "footer": {
     "description": "Bringing you the finest quality spices sourced from the best spice growing regions of India. Hygienically processed with authentic recipes to make every meal extraordinary.",
     "badges": [
-      "100% Natural",
+      "99.99% Natural",
       "No Preservatives",
       "FSSAI Certified",
       "🇮🇳 Made in India"
@@ -386,8 +386,8 @@ export const DEFAULT_BLOCKS = {
         "category": "Products",
         "questions": [
           {
-            "q": "Are Wah Spices products 100% natural?",
-            "a": "Yes! All Wah Spices products contain only natural ingredients. No artificial colors, no preservatives, no additives — just pure spices."
+            "q": "Are Wah Spices products natural?",
+            "a": "Yes! Wah Spices products are 99.99% natural. No artificial colors, no preservatives, no additives — just pure spices."
           },
           {
             "q": "What is the shelf life of your products?",
@@ -460,7 +460,7 @@ export const DEFAULT_BLOCKS = {
     "values": [
       {
         "icon": "Leaf",
-        "title": "100% Natural",
+        "title": "99.99% Natural",
         "desc": "Only pure, natural ingredients — zero artificial additives"
       },
       {

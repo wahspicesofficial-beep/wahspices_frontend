@@ -17,7 +17,7 @@ const HERO_BG =
    Trust / guarantee strip
 ────────────────────────────────────────────── */
 const trustPoints = [
-  { icon: Leaf,   title: '100% Natural',    desc: 'Zero artificial colors or preservatives', color: 'text-green-500 bg-green-50' },
+  { icon: Leaf,   title: '99.99% Natural',    desc: 'Zero artificial colors or preservatives', color: 'text-green-500 bg-green-50' },
   { icon: Shield, title: 'FSSAI Certified', desc: 'Safe, hygienic & quality assured',        color: 'text-blue-500 bg-blue-50'  },
   { icon: Award,  title: 'Premium Quality', desc: 'From finest spice regions of India',       color: 'text-yellow-600 bg-yellow-50' },
   { icon: Truck,  title: 'Fast Delivery',   desc: 'Delivered fresh to your doorstep',         color: 'text-purple-500 bg-purple-50' },
@@ -129,7 +129,7 @@ export default function Home() {
             >
               {[
                 { num: '25+',  label: 'Masala Varieties' },
-                { num: '100%', label: 'Natural' },
+                { num: '99.99%', label: 'Natural' },
                 { num: '50K+', label: 'Happy Families' },
               ].map((s, i) => (
                 <div key={s.label} className="relative text-center">
@@ -319,7 +319,7 @@ export default function Home() {
               {[
                 { label: '25+',  sublabel: 'Masala Varieties',   icon: '🌶️', color: '#c8371e' },
                 { label: '50K+', sublabel: 'Happy Families',     icon: '👨‍👩‍👧‍👦', color: '#1a5c2e' },
-                { label: '100%', sublabel: 'Natural Ingredients', icon: '🌿', color: '#2d8a4e' },
+                { label: '99.99%', sublabel: 'Natural Ingredients', icon: '🌿', color: '#2d8a4e' },
                 { label: 'FSSAI',sublabel: 'Certified & Safe',   icon: '🏅', color: '#f5a623' },
               ].map((stat) => (
                 <div
