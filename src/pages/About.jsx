@@ -67,7 +67,10 @@ export default function About() {
               className="relative"
             >
               <div className="bg-brand-green-dark rounded-3xl p-10 text-white text-center">
-                <img src="/wah_logo.png" alt={settings.siteName} className="h-24 w-auto object-contain mx-auto mb-2" />
+                {/* the logo is green — give it a cream tile so it stays visible on this dark green card */}
+                <div className="inline-block bg-brand-cream rounded-2xl px-5 py-3 mb-4 shadow-lg ring-1 ring-white/10">
+                  <img src="/wah_logo.png" alt={settings.siteName} className="h-24 md:h-28 w-auto object-contain" />
+                </div>
                 <div className="font-accent text-2xl text-green-300 mb-6">"{settings.tagline}"</div>
                 <div className="grid grid-cols-2 gap-4">
                   {(about.stats || []).map((st) => ({ n: fill(st.value), l: fill(st.label) })).map((s) => (
