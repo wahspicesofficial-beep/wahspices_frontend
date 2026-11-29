@@ -10,7 +10,7 @@ function MaintenanceScreen() {
   return (
     <div className="min-h-screen bg-brand-cream flex items-center justify-center p-4">
       <div className="card p-10 md:p-12 text-center max-w-lg w-full">
-        <img src="/wah_logo.jpg" alt={settings.siteName} className="h-24 w-auto object-contain mx-auto mb-6" />
+        <img src="/wah_logo.png" alt={settings.siteName} className="h-24 w-auto object-contain mx-auto mb-6" />
         <div className="text-5xl mb-4">🌶️</div>
         <h1 className="text-3xl md:text-4xl font-heading font-bold text-brand-green-dark mb-3">{fill(m.title)}</h1>
         <p className="text-gray-500 font-body leading-relaxed mb-4">{fill(m.message)}</p>

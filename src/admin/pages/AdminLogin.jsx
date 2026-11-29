@@ -111,7 +111,7 @@ export default function AdminLogin() {
         <div className="h-1 bg-[linear-gradient(90deg,#1a5c2e_0%,#1a5c2e_65%,#f5a623_65%)]" aria-hidden />
         <div className="p-7">
         <div className="mb-6 flex items-center gap-3">
-          <img src="/wah_logo.jpg" alt="WAH! Spices" className="size-11 rounded-[8px] border border-[color:var(--border)] bg-white object-contain" />
+          <img src="/icon-192.png" alt="WAH! Spices" className="size-11 rounded-[8px] border border-[color:var(--border)] object-contain" />
           <div className="leading-tight">
             <div className="text-[16px] font-bold">WAH! Spices</div>
             <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[color:var(--accent-strong)]">Admin · ERP</div>

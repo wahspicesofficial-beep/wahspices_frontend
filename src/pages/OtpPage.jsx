@@ -53,7 +53,7 @@ export default function OtpPage() {
       <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link to="/" className="inline-block mb-6">
-            <img src="/wah_logo.jpg" alt="Wah Spices" className="h-20 w-auto object-contain mx-auto" />
+            <img src="/wah_logo.png" alt="Wah Spices" className="h-20 w-auto object-contain mx-auto" />
           </Link>
           <h1 className="text-3xl font-heading font-bold text-brand-green-dark mb-2">
             {otpSent ? 'Verify OTP' : 'Login with OTP'}

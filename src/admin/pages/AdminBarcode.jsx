@@ -69,7 +69,7 @@ function labelHtml(product, type, settings) {
     settings.showExp && product?.expiryDate ? `EXP: ${new Date(product.expiryDate).toLocaleDateString('en-IN')}` : '',
   ].filter(Boolean);
   return `<div style="border:1px solid #ccc;border-radius:6px;padding:8px;width:200px;display:inline-block;margin:4px;text-align:center;vertical-align:top;page-break-inside:avoid;background:#fff;font-family:Arial,sans-serif;">
-    ${settings.showLogo ? `<img src="${window.location.origin}/wah_logo.jpg" alt="" style="height:28px;width:auto;object-fit:contain;display:block;margin:0 auto 2px;" onerror="this.style.display='none'"/>` : ''}
+    ${settings.showLogo ? `<img src="${window.location.origin}/wah_logo.png" alt="" style="height:28px;width:auto;object-fit:contain;display:block;margin:0 auto 2px;" onerror="this.style.display='none'"/>` : ''}
     <div style="font-weight:bold;font-size:12px;color:#111;line-height:1.2;">${esc(product?.productName)}</div>
     ${product?.weight ? `<div style="${meta}">${esc(product.weight)}</div>` : ''}
     <div style="margin:6px 0;">${barcodeSvg(value, type)}</div>
@@ -146,7 +146,7 @@ function LabelPreview({ product, barcodeType, settings }) {
     <div className="no-grid border-2 border-dashed border-gray-200 rounded-xl p-4 bg-white max-w-xs mx-auto">
       <div className="text-center mb-2">
         {settings.showLogo && (
-          <img src="/wah_logo.jpg" alt="Wah" onError={e => e.target.style.display='none'}
+          <img src="/wah_logo.png" alt="Wah" onError={e => e.target.style.display='none'}
             className="h-8 w-auto object-contain mx-auto mb-1" />
         )}
         <div className="font-bold text-gray-900 text-sm leading-tight">{product?.productName}</div>

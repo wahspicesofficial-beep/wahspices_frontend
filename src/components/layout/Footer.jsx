@@ -23,9 +23,9 @@ export default function Footer() {
             {/* Logo */}
             <div className="mb-3">
               <img
-                src="/wah_logo.jpg"
+                src="/wah_logo.png"
                 alt="Wah Spices"
-                className="h-20 w-auto object-contain bg-white rounded-xl p-1"
+                className="h-24 w-auto object-contain bg-brand-cream rounded-xl px-3 py-2"
               />
             </div>
 

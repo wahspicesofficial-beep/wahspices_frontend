@@ -117,7 +117,7 @@ export default function Header() {
         <div className="container-custom">
           <div className="flex items-center justify-between h-16 md:h-20">
             <Link to="/" className="flex items-center flex-shrink-0">
-              <img src="/wah_logo.jpg" alt="Wah Spices" className="h-12 md:h-16 w-auto object-contain" />
+              <img src="/wah_logo.png" alt="Wah Spices" className="h-12 md:h-16 w-auto object-contain" />
             </Link>
 
             <nav className="hidden lg:flex items-center gap-6 xl:gap-8">

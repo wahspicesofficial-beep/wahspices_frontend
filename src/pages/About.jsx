@@ -67,7 +67,7 @@ export default function About() {
               className="relative"
             >
               <div className="bg-brand-green-dark rounded-3xl p-10 text-white text-center">
-                <img src="/wah_logo.jpg" alt={settings.siteName} className="h-24 w-auto object-contain mx-auto mb-2" />
+                <img src="/wah_logo.png" alt={settings.siteName} className="h-24 w-auto object-contain mx-auto mb-2" />
                 <div className="font-accent text-2xl text-green-300 mb-6">"{settings.tagline}"</div>
                 <div className="grid grid-cols-2 gap-4">
                   {(about.stats || []).map((st) => ({ n: fill(st.value), l: fill(st.label) })).map((s) => (
