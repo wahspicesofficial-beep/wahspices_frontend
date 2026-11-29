@@ -6,7 +6,8 @@ import {
   fetchSalesClients, createSalesClient, updateSalesClient, deleteSalesClient,
   fetchSalesBills, fetchSalesBillById, generateSalesBill, recordBillPayment,
 } from '../../store/slices/adminSlice';
-import { Package, Users, FileText, Plus, X, IndianRupee, Edit2, Trash2, Eye, Ban } from 'lucide-react';
+import { Package, Users, FileText, Plus, X, IndianRupee, Edit2, Trash2, Eye, Ban, MapPin, BarChart3 } from 'lucide-react';
+import { AreasPanel, PerformancePanel, useFieldSalesScope } from '@/admin/components/FieldSalesExtras';
 import toast from 'react-hot-toast';
 import api from '@/services/api';
 import AdminModal from '@/admin/components/AdminModal';
@@ -37,14 +38,16 @@ const PAY_TONE = {
 
 const TABS = [
   { value: 'orders', label: 'Orders', icon: Package },
-  { value: 'clients', label: 'Clients', icon: Users },
+  { value: 'clients', label: 'Shops', icon: Users },
   { value: 'bills', label: 'Bills', icon: FileText },
+  { value: 'performance', label: 'Performance', icon: BarChart3 },
+  { value: 'areas', label: 'Areas', icon: MapPin, managers: true },
 ];
 
 const errMsg = (res, fallback) => res?.payload || res?.error?.message || fallback;
 
 // ── Order Modal ───────────────────────────────────────────────────────────────
-function OrderModal({ clients, onClose, onSave }) {
+function OrderModal({ clients, onClose, onSave, scope, salespeople }) {
   const lk = useLookups();
   const units = lk.list('Unit');
   const gstSlabs = lk.list('GstSlab');
@@ -52,11 +55,11 @@ function OrderModal({ clients, onClose, onSave }) {
   const defaultUnit = units.find(u => u.value === 'kg')?.value ?? units[0]?.value ?? '';
   const defaultGst = gstSlabs.find(g => g.value === '5')?.value ?? gstSlabs[0]?.value ?? '0';
   const blankItem = () => ({ productName: '', hsnCode: '', unit: '', quantity: 1, unitPrice: 0, gstPercent: '' });
-  const [form, setForm] = useState({ clientId: '', salespersonName: '', orderDate: new Date().toISOString().slice(0, 10), notes: '' });
+  const [form, setForm] = useState({ clientId: '', salespersonId: '', salespersonName: '', orderDate: new Date().toISOString().slice(0, 10), notes: '' });
   const [items, setItems] = useState([blankItem()]);
   const [newClient, setNewClient] = useState(null);
   const [showNewClient, setShowNewClient] = useState(false);
-  const [ncForm, setNcForm] = useState({ name: '', phone: '', clientType: '' });
+  const [ncForm, setNcForm] = useState({ name: '', phone: '', clientType: '', salesAreaId: scope?.areas?.length === 1 ? String(scope.areas[0].id) : '' });
   const [saving, setSaving] = useState(false);
   // empty unit / GST on a row = the lookup default (works even if lookups load after the modal opens)
   const rowUnit = (row) => row.unit || defaultUnit;
@@ -74,7 +77,6 @@ function OrderModal({ clients, onClose, onSave }) {
 
   const handleSave = async () => {
     if (!form.clientId) { toast.error('Select a client'); return; }
-    if (!form.salespersonName.trim()) { toast.error('Enter salesperson name'); return; }
     if (items.some(i => !i.productName.trim())) { toast.error('All items need a product name'); return; }
     if (items.some(i => !(Number(i.quantity) > 0))) { toast.error('Item quantity must be greater than zero'); return; }
     if (items.some(i => Number(i.unitPrice) < 0)) { toast.error('Item rate cannot be negative'); return; }
@@ -114,10 +116,15 @@ function OrderModal({ clients, onClose, onSave }) {
                   <select className={inp} value={ncForm.clientType || clientTypes[0]?.value || ''} onChange={e => setNcForm(p => ({ ...p, clientType: e.target.value }))}>
                     {lookupOptions(clientTypes, ncForm.clientType).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                   </select>
+                  <select className={inp} value={ncForm.salesAreaId} onChange={e => setNcForm(p => ({ ...p, salesAreaId: e.target.value }))}>
+                    <option value="">{scope?.isSalesperson ? '-- Area --' : 'No area'}</option>
+                    {(scope?.areas || []).map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+                  </select>
                   <div className="flex gap-2">
                     <Button size="sm" onClick={() => {
                       if (!ncForm.name.trim()) { toast.error('Client name is required'); return; }
-                      setNewClient({ ...ncForm, name: ncForm.name.trim(), clientType: ncForm.clientType || clientTypes[0]?.value });
+                      if (scope?.isSalesperson && !ncForm.salesAreaId) { toast.error('Choose the area of this shop'); return; }
+                      setNewClient({ ...ncForm, name: ncForm.name.trim(), clientType: ncForm.clientType || clientTypes[0]?.value, salesAreaId: ncForm.salesAreaId ? Number(ncForm.salesAreaId) : null });
                       setForm(p => ({ ...p, clientId: '__new__' }));
                       setShowNewClient(false);
                     }}>Confirm</Button>
@@ -129,14 +136,21 @@ function OrderModal({ clients, onClose, onSave }) {
                   <select className={inp} value={form.clientId} onChange={e => setForm(p => ({ ...p, clientId: e.target.value }))}>
                     <option value="">-- Select Client --</option>
                     {newClient && <option value="__new__">+ {newClient.name} (new)</option>}
-                    {clients.filter(c => c.isActive !== false).map(c => <option key={c.id} value={c.id}>{c.name} ({lk.label('SalesClientType', c.clientType)})</option>)}
+                    {clients.filter(c => c.isActive !== false).map(c => <option key={c.id} value={c.id}>{c.name} ({lk.label('SalesClientType', c.clientType)}){c.areaName ? ` · ${c.areaName}` : ''}</option>)}
                   </select>
                   <Button variant="secondary" title="Create new client" aria-label="Create new client" onClick={() => setShowNewClient(true)}><Plus className="size-4" /></Button>
                 </div>
               )}
             </div>
             <Field label="Salesperson">
-              <input className={inp} placeholder="Salesperson name" value={form.salespersonName} onChange={e => setForm(p => ({ ...p, salespersonName: e.target.value }))} />
+              {scope?.isSalesperson ? (
+                <div className={`${inp} flex items-center text-[color:var(--text-secondary)]`}>{scope.adminName} (you)</div>
+              ) : (
+                <select className={inp} value={form.salespersonId} onChange={e => setForm(p => ({ ...p, salespersonId: e.target.value }))}>
+                  <option value="">Me ({scope?.adminName || 'admin'})</option>
+                  {(salespeople || []).filter(sp => sp.id !== scope?.adminId).map(sp => <option key={sp.id} value={sp.id}>{sp.name}{sp.areas?.length ? ` · ${sp.areas.map(a => a.name).join(', ')}` : ''}</option>)}
+                </select>
+              )}
             </Field>
             <Field label="Order Date">
               <input type="date" className={inp} value={form.orderDate} onChange={e => setForm(p => ({ ...p, orderDate: e.target.value }))} />
@@ -302,7 +316,7 @@ function BillDetailModal({ bill, onClose, onPayment }) {
 }
 
 // ── Client Modal ──────────────────────────────────────────────────────────────
-function ClientModal({ client, onClose, onSave }) {
+function ClientModal({ client, onClose, onSave, scope }) {
   const lk = useLookups();
   const clientTypes = lk.list('SalesClientType');
   const [form, setForm] = useState({
@@ -312,6 +326,7 @@ function ClientModal({ client, onClose, onSave }) {
     state: client?.state || '', gstNumber: client?.gstNumber || '',
     clientType: client?.clientType || '',
     creditLimit: client?.creditLimit || 0, notes: client?.notes || '',
+    salesAreaId: client?.salesAreaId ? String(client.salesAreaId) : (scope?.areas?.length === 1 && scope?.isSalesperson ? String(scope.areas[0].id) : ''),
   });
   const [saving, setSaving] = useState(false);
   const f = (k, v) => setForm(p => ({ ...p, [k]: v }));
@@ -319,9 +334,10 @@ function ClientModal({ client, onClose, onSave }) {
   const handleSave = async () => {
     if (!form.name.trim()) { toast.error('Business name is required'); return; }
     if (Number(form.creditLimit) < 0) { toast.error('Credit limit cannot be negative'); return; }
+    if (scope?.isSalesperson && !form.salesAreaId) { toast.error('Choose the area of this shop'); return; }
     setSaving(true);
     try {
-      const ok = await onSave({ ...form, name: form.name.trim(), clientType: form.clientType || clientTypes[0]?.value, creditLimit: Number(form.creditLimit) || 0 });
+      const ok = await onSave({ ...form, name: form.name.trim(), clientType: form.clientType || clientTypes[0]?.value, creditLimit: Number(form.creditLimit) || 0, salesAreaId: form.salesAreaId ? Number(form.salesAreaId) : null });
       if (ok) onClose();
     } finally { setSaving(false); }
   };
@@ -349,6 +365,12 @@ function ClientModal({ client, onClose, onSave }) {
             </select>
           </Field>
           <Field label="Credit Limit (₹)"><input type="number" min="0" className={inp} value={form.creditLimit} onChange={e => f('creditLimit', e.target.value)} /></Field>
+          <Field label="Area" required={!!scope?.isSalesperson} className="col-span-2">
+            <select className={inp} value={form.salesAreaId} onChange={e => f('salesAreaId', e.target.value)}>
+              <option value="">{scope?.isSalesperson ? '-- Choose area --' : 'No area'}</option>
+              {(scope?.areas || []).map(a => <option key={a.id} value={a.id}>{a.name}{a.city ? ` · ${a.city}` : ''}</option>)}
+            </select>
+          </Field>
           <Field label="City"><input className={inp} value={form.city} onChange={e => f('city', e.target.value)} /></Field>
           <Field label="State"><input className={inp} value={form.state} onChange={e => f('state', e.target.value)} /></Field>
           <Field label="Address" className="col-span-2"><textarea className={inp} rows={2} value={form.address} onChange={e => f('address', e.target.value)} /></Field>
@@ -385,6 +407,11 @@ export default function AdminSalesOrders() {
   const [countsOB, setCounts] = useState({ orders: 0, bills: 0 });
   const counts = { ...countsOB, clients: clients.length };
   const [selected, setSelected] = useState({});            // id → order (kept across pages)
+  const { scope, salespeople, reload: reloadScope } = useFieldSalesScope();
+  const isRep = !!scope?.isSalesperson;
+  const [areaFilter, setAreaFilter] = useState('');
+  const [spFilter, setSpFilter] = useState('');
+  const isListTab = tab === 'orders' || tab === 'clients' || tab === 'bills';
 
   // Every dispatched action reports failures with the backend message
   const run = async (thunk, arg, fallback) => {
@@ -394,7 +421,7 @@ export default function AdminSalesOrders() {
   };
 
   useEffect(() => { const t = setTimeout(() => setQuery(search.trim()), 300); return () => clearTimeout(t); }, [search]);
-  useEffect(() => { setPage(1); }, [tab, query, statusFilter, clientFilter, payFilter, pageSize]);
+  useEffect(() => { setPage(1); }, [tab, query, statusFilter, clientFilter, payFilter, pageSize, areaFilter, spFilter]);
 
   const loadPickers = useCallback(async () => {
     const res = await dispatch(fetchSalesClients());
@@ -409,7 +436,8 @@ export default function AdminSalesOrders() {
   }, [dispatch, loadPickers]);
 
   const loadList = useCallback(async () => {
-    const base = { page, limit: pageSize, search: query || undefined };
+    if (!isListTab) { setList((l) => ({ ...l, loaded: true })); return; }
+    const base = { page, limit: pageSize, search: query || undefined, areaId: areaFilter || undefined };
     if (tab === 'clients') {
       // direct call: the redux `clients` list stays the full (unpaged) picker list
       try {
@@ -419,12 +447,12 @@ export default function AdminSalesOrders() {
       return;
     }
     const thunk = tab === 'orders' ? fetchSalesOrders : fetchSalesBills;
-    const params = tab === 'orders' ? { ...base, status: statusFilter || undefined, clientId: clientFilter || undefined }
+    const params = tab === 'orders' ? { ...base, status: statusFilter || undefined, clientId: clientFilter || undefined, salespersonId: spFilter || undefined }
       : { ...base, paymentStatus: payFilter || undefined, clientId: clientFilter || undefined };
     const res = await dispatch(thunk(params));
     if (thunk.rejected.match(res)) { toast.error(errMsg(res, 'Failed to load field sales data')); return; }
     setList({ items: res.payload?.items || [], total: res.payload?.total ?? 0, loaded: true });
-  }, [dispatch, tab, page, pageSize, query, statusFilter, clientFilter, payFilter]);
+  }, [dispatch, tab, page, pageSize, query, statusFilter, clientFilter, payFilter, areaFilter, spFilter, isListTab]);
 
   useEffect(() => { loadCounts(); }, [loadCounts]);
   useEffect(() => { loadList(); }, [loadList]);
@@ -461,7 +489,7 @@ export default function AdminSalesOrders() {
     }
   };
 
-  const handleCreateOrder = async ({ clientId, salespersonName, orderDate, notes, items, newClient }) => {
+  const handleCreateOrder = async ({ clientId, salespersonId, salespersonName, orderDate, notes, items, newClient }) => {
     let resolvedClientId = clientId;
     if (newClient) {
       const res = await run(createSalesClient, newClient, 'Failed to create client');
@@ -469,7 +497,7 @@ export default function AdminSalesOrders() {
       resolvedClientId = res.payload?.id;
       loadPickers();
     }
-    const res = await run(createSalesOrder, { clientId: Number(resolvedClientId), salespersonName: salespersonName.trim(), orderDate, notes, items }, 'Failed to create order');
+    const res = await run(createSalesOrder, { clientId: Number(resolvedClientId), salespersonId: salespersonId ? Number(salespersonId) : null, salespersonName: (salespersonName || '').trim() || null, orderDate, notes, items }, 'Failed to create order');
     if (!res) return false;
     toast.success(`Order ${res.payload?.orderNumber ?? ''} created`);
     refresh();
@@ -540,11 +568,11 @@ export default function AdminSalesOrders() {
     <div className="space-y-4">
       <PageHeader
         title="Field Sales Orders"
-        description="Manage offline retail & wholesale orders"
+        description={isRep ? `Your shops and orders${scope?.areas?.length ? ` · ${scope.areas.map(a => a.name).join(', ')}` : ' · no area assigned yet'}` : 'Offline retail & wholesale orders by salesperson and area'}
         actions={<>
           {tab === 'orders' && (
             <>
-              {deliveredSelected && (
+              {deliveredSelected && !isRep && (
                 <Button variant="accent" onClick={handleGenerateBill} loading={generating}>
                   <FileText className="size-4" /> Generate Bill ({selectedOrderIds.length})
                 </Button>
@@ -556,17 +584,20 @@ export default function AdminSalesOrders() {
           )}
           {tab === 'clients' && (
             <Button onClick={() => { setEditingClient(null); setShowClientModal(true); }}>
-              <Plus className="size-4" /> Add Client
+              <Plus className="size-4" /> Add Shop
             </Button>
           )}
         </>}
       />
 
       <Tabs
-        items={TABS.map(t => ({ ...t, count: counts[t.value] }))}
+        items={TABS.filter(t => !t.managers || scope?.manageAll).map(t => ({ ...t, count: counts[t.value] }))}
         value={tab}
-        onChange={v => { if (v === tab) return; setList(l => ({ ...l, items: [], total: 0 })); setTab(v); setSearch(''); setQuery(''); setStatusFilter(''); setClientFilter(''); setPayFilter(''); setSelected({}); }}
+        onChange={v => { if (v === tab) return; setList(l => ({ ...l, items: [], total: 0 })); setTab(v); setSearch(''); setQuery(''); setStatusFilter(''); setClientFilter(''); setPayFilter(''); setAreaFilter(''); setSpFilter(''); setSelected({}); }}
       />
+
+      {tab === 'performance' && <PerformancePanel scope={scope} salespeople={salespeople} />}
+      {tab === 'areas' && scope?.manageAll && <AreasPanel salespeople={salespeople} onChanged={() => { reloadScope(); loadPickers(); }} />}
 
       {/* Orders Tab */}
       {tab === 'orders' && (
@@ -578,6 +609,18 @@ export default function AdminSalesOrders() {
                 <option value="">All Clients</option>
                 {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
+              {(scope?.areas?.length || 0) > 1 && (
+                <select className="input-field !w-auto" value={areaFilter} onChange={e => setAreaFilter(e.target.value)}>
+                  <option value="">All areas</option>
+                  {scope.areas.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+                </select>
+              )}
+              {scope?.manageAll && (
+                <select className="input-field !w-auto" value={spFilter} onChange={e => setSpFilter(e.target.value)}>
+                  <option value="">All salespeople</option>
+                  {salespeople.map(sp => <option key={sp.id} value={sp.id}>{sp.name}</option>)}
+                </select>
+              )}
               <div className="overflow-x-auto">
                 <Segmented options={[{ value: '', label: 'All' }, ...lk.enumList('SalesOrderStatus').map(s => ({ value: s.value, label: s.label }))]} value={statusFilter} onChange={setStatusFilter} />
               </div>
@@ -598,6 +641,7 @@ export default function AdminSalesOrders() {
                         <th className="text-left">Order #</th>
                         <th className="text-left">Client</th>
                         <th className="text-left">Salesperson</th>
+                        <th className="text-left">Area</th>
                         <th className="text-left">Date</th>
                         <th className="text-left">Status</th>
                         <th className="text-right">Amount</th>
@@ -615,6 +659,7 @@ export default function AdminSalesOrders() {
                           <td className="font-bold text-[color:var(--primary)]">{o.orderNumber}</td>
                           <td>{o.clientName}</td>
                           <td className="text-[color:var(--text-secondary)]">{o.salespersonName}</td>
+                          <td className="text-[color:var(--text-muted)]">{o.areaName || '—'}</td>
                           <td className="whitespace-nowrap text-[color:var(--text-muted)]">{new Date(o.orderDate).toLocaleDateString('en-IN')}</td>
                           <td><Badge tone={STATUS_TONE[o.status] || 'neutral'}>{lk.label('SalesOrderStatus', o.status)}</Badge></td>
                           <td className="text-right font-bold">₹{Number(o.totalAmount).toFixed(2)}</td>
@@ -655,6 +700,12 @@ export default function AdminSalesOrders() {
           <div className="space-y-3 p-3">
             <Toolbar>
               <SearchInput value={search} onChange={setSearch} placeholder="Search clients..." className="max-w-xs" />
+              {(scope?.areas?.length || 0) > 1 && (
+                <select className="input-field !w-auto" value={areaFilter} onChange={e => setAreaFilter(e.target.value)}>
+                  <option value="">All areas</option>
+                  {scope.areas.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+                </select>
+              )}
             </Toolbar>
 
             {filteredClients.length === 0 ? (
@@ -669,6 +720,8 @@ export default function AdminSalesOrders() {
                       <tr>
                         <th className="text-left">Business Name</th>
                         <th className="text-left">Type</th>
+                        <th className="text-left">Area</th>
+                        <th className="text-right">Orders</th>
                         <th className="text-left">Phone</th>
                         <th className="text-left">GST</th>
                         <th className="text-right">Credit Limit</th>
@@ -684,6 +737,8 @@ export default function AdminSalesOrders() {
                             {c.contactPerson && <div className="text-[12px] text-[color:var(--text-muted)]">{c.contactPerson}</div>}
                           </td>
                           <td><Badge tone="info">{lk.label('SalesClientType', c.clientType)}</Badge></td>
+                          <td>{c.areaName ? <Badge tone="primary">{c.areaName}</Badge> : <span className="text-[color:var(--warning)]">No area</span>}</td>
+                          <td className="text-right">{c.orderCount ?? 0}{c.orderValue ? <div className="text-[12px] text-[color:var(--text-muted)]">₹{Number(c.orderValue).toLocaleString('en-IN')}</div> : null}</td>
                           <td className="text-[color:var(--text-secondary)]">{c.phone}</td>
                           <td className="font-mono text-[12px] text-[color:var(--text-muted)]">{c.gstNumber || '—'}</td>
                           <td className="text-right">₹{Number(c.creditLimit).toLocaleString('en-IN')}</td>
@@ -695,10 +750,10 @@ export default function AdminSalesOrders() {
                               <IconButton label="Edit client" tone="primary" onClick={() => { setEditingClient(c); setShowClientModal(true); }}>
                                 <Edit2 className="size-3.5" />
                               </IconButton>
-                              <IconButton label="Delete client" tone="danger"
+                              {!isRep && <IconButton label="Delete client" tone="danger"
                                 onClick={() => handleDeleteClient(c)}>
                                 <Trash2 className="size-3.5" />
-                              </IconButton>
+                              </IconButton>}
                             </div>
                           </td>
                         </tr>
@@ -775,10 +830,11 @@ export default function AdminSalesOrders() {
       )}
 
       {/* Modals */}
-      {showOrderModal && <OrderModal clients={clients} onClose={() => setShowOrderModal(false)} onSave={handleCreateOrder} />}
+      {showOrderModal && <OrderModal clients={clients} scope={scope} salespeople={salespeople} onClose={() => setShowOrderModal(false)} onSave={handleCreateOrder} />}
       {showClientModal && (
         <ClientModal
           client={editingClient}
+          scope={scope}
           onClose={() => setShowClientModal(false)}
           onSave={handleSaveClient}
         />
