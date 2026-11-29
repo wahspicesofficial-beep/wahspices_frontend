@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Calendar, Clock, Tag, ChevronRight, ArrowLeft, Users, ChefHat } from 'lucide-react';
+import { Calendar, Clock, Tag, ChevronRight, ChevronLeft, ArrowLeft, Users, ChefHat, Search, X, SlidersHorizontal } from 'lucide-react';
 import { fetchRecipesAndKnowledge, fetchRecipeOrPost } from '@/utils/blog';
 import { getImageUrl } from '@/utils/product';
 import { SkBlogGrid } from '@/components/ui/Skeleton';
@@ -178,21 +178,145 @@ export default function Blog() {
   return <BlogList />;
 }
 
+const PAGE_SIZE = 9;
+const SORTS = [
+  { value: 'latest', label: 'Latest' },
+  { value: 'oldest', label: 'Oldest' },
+  { value: 'az', label: 'A – Z' },
+];
+
+/** Page numbers with gaps: 1 … 4 5 6 … 12 */
+function pageList(current, total) {
+  const keep = new Set([1, total, current - 1, current, current + 1]);
+  const out = [];
+  for (let p = 1; p <= total; p++) {
+    if (!keep.has(p)) continue;
+    if (out.length && p - out[out.length - 1] > 1) out.push('…' + p);
+    out.push(p);
+  }
+  return out;
+}
+
+function Pagination({ page, totalPages, onChange }) {
+  if (totalPages <= 1) return null;
+  const btn = 'min-w-[40px] h-10 px-3 rounded-xl text-sm font-medium transition-all flex items-center justify-center';
+  return (
+    <nav className="flex items-center justify-center gap-1.5 mt-10 flex-wrap" aria-label="Pagination">
+      <button
+        type="button"
+        onClick={() => onChange(page - 1)}
+        disabled={page <= 1}
+        className={`${btn} bg-white border border-gray-200 text-gray-600 hover:bg-brand-green/10 disabled:opacity-40 disabled:pointer-events-none`}
+        aria-label="Previous page"
+      >
+        <ChevronLeft className="w-4 h-4" /> <span className="hidden sm:inline ml-1">Prev</span>
+      </button>
+      {pageList(page, totalPages).map((p) => (typeof p === 'string' ? (
+        <span key={p} className="px-1 text-gray-400">…</span>
+      ) : (
+        <button
+          key={p}
+          type="button"
+          onClick={() => onChange(p)}
+          aria-current={p === page ? 'page' : undefined}
+          className={`${btn} ${p === page ? 'bg-brand-green text-white shadow-brand' : 'bg-white border border-gray-200 text-gray-600 hover:bg-brand-green/10'}`}
+        >
+          {p}
+        </button>
+      )))}
+      <button
+        type="button"
+        onClick={() => onChange(page + 1)}
+        disabled={page >= totalPages}
+        className={`${btn} bg-white border border-gray-200 text-gray-600 hover:bg-brand-green/10 disabled:opacity-40 disabled:pointer-events-none`}
+        aria-label="Next page"
+      >
+        <span className="hidden sm:inline mr-1">Next</span> <ChevronRight className="w-4 h-4" />
+      </button>
+    </nav>
+  );
+}
+
 function BlogList() {
-  const [activeCategory, setActiveCategory] = useState('all');
+  const [params, setParams] = useSearchParams();
   const [data, setData] = useState({ items: [], categories: [] });
   const [status, setStatus] = useState('loading');
+  const listTop = useRef(null);
+
+  // filters live in the URL so a filtered page can be shared / survives Back
+  const activeCategory = params.get('category') || 'all';
+  const recipeType = params.get('type') || 'all';
+  const difficulty = params.get('difficulty') || 'all';
+  const sort = SORTS.some((s) => s.value === params.get('sort')) ? params.get('sort') : 'latest';
+  const query = params.get('q') || '';
+  const [searchText, setSearchText] = useState(query);
 
   useEffect(() => {
     let alive = true;
-    fetchRecipesAndKnowledge()
+    fetchRecipesAndKnowledge({ all: true })
       .then((d) => { if (alive) { setData(d); setStatus('ready'); } })
       .catch(() => { if (alive) setStatus('error'); });
     return () => { alive = false; };
   }, []);
 
+  /** Change filters; any filter change goes back to page 1. */
+  const update = (changes, keepPage = false) => {
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      Object.entries(changes).forEach(([k, v]) => {
+        if (v === undefined || v === null || v === '' || v === 'all' || (k === 'sort' && v === 'latest') || (k === 'page' && v === 1)) next.delete(k);
+        else next.set(k, String(v));
+      });
+      if (!keepPage) next.delete('page');
+      return next;
+    }, { replace: !keepPage });
+  };
+
+  // debounce the search box into the URL
+  useEffect(() => { setSearchText(query); }, [query]);
+  useEffect(() => {
+    if (searchText.trim() === query) return undefined;
+    const t = setTimeout(() => update({ q: searchText.trim() }), 300);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchText]);
+
   const blogCategories = ['all', ...data.categories];
-  const filtered = activeCategory === 'all' ? data.items : data.items.filter((b) => b.category === activeCategory);
+  const isRecipeView = activeCategory === 'Recipe';
+  const recipes = useMemo(() => data.items.filter((b) => b.type === 'recipe'), [data.items]);
+  const recipeTypes = useMemo(() => [...new Set(recipes.map((r) => r.recipeCategory).filter(Boolean))].sort(), [recipes]);
+  const difficulties = useMemo(() => [...new Set(recipes.map((r) => r.difficulty).filter(Boolean))], [recipes]);
+
+  const filtered = useMemo(() => {
+    const q = query.toLowerCase();
+    let list = data.items;
+    if (activeCategory !== 'all') list = list.filter((b) => b.category === activeCategory);
+    if (isRecipeView && recipeType !== 'all') list = list.filter((b) => b.recipeCategory === recipeType);
+    if (isRecipeView && difficulty !== 'all') list = list.filter((b) => b.difficulty === difficulty);
+    if (q) {
+      list = list.filter((b) => [b.title, b.excerpt, b.category, b.recipeCategory, b.masala, ...(b.tags || [])]
+        .some((f) => (f || '').toLowerCase().includes(q)));
+    }
+    if (sort === 'oldest') list = [...list].sort((a, b) => new Date(a.publishedAt) - new Date(b.publishedAt));
+    else if (sort === 'az') list = [...list].sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+    return list; // 'latest' keeps the API order: featured first, then newest
+  }, [data.items, activeCategory, isRecipeView, recipeType, difficulty, query, sort]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const page = Math.min(totalPages, Math.max(1, parseInt(params.get('page'), 10) || 1));
+  const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const hasFilters = activeCategory !== 'all' || recipeType !== 'all' || difficulty !== 'all' || query || sort !== 'latest';
+
+  const goToPage = (p) => {
+    update({ page: p }, true);
+    listTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const clearAll = () => { setSearchText(''); setParams({}, { replace: true }); };
+
+  const chip = (active) => `px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all capitalize ${
+    active ? 'bg-brand-green text-white shadow-brand' : 'bg-white text-gray-600 hover:bg-brand-green/10 border border-gray-200'
+  }`;
+  const nothingPublished = status !== 'loading' && data.items.length === 0;
 
   return (
     <div className="min-h-screen bg-brand-cream">
@@ -207,27 +331,94 @@ function BlogList() {
         </div>
       </div>
 
-      <div className="container-custom py-8">
-        {/* Category Filter */}
-        {blogCategories.length > 2 && <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2 mb-8">
-          {blogCategories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all capitalize ${
-                activeCategory === cat
-                  ? 'bg-brand-green text-white shadow-brand'
-                  : 'bg-white text-gray-600 hover:bg-brand-green/10 border border-gray-200'
-              }`}
-            >
-              {cat === 'all' ? 'All Articles' : cat}
-            </button>
-          ))}
-        </div>}
+      <div className="container-custom py-8" ref={listTop} style={{ scrollMarginTop: 96 }}>
+        {!nothingPublished && status !== 'loading' && (
+          <div className="mb-8 space-y-4">
+            {/* Search + sort */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
+                <input
+                  type="search"
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  placeholder="Search recipes, articles, masalas…"
+                  aria-label="Search recipes and articles"
+                  className="w-full h-11 pl-11 pr-10 rounded-2xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/30 focus:border-brand-green"
+                />
+                {searchText && (
+                  <button type="button" onClick={() => setSearchText('')} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600">
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+              <div className="relative">
+                <SlidersHorizontal className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <select
+                  value={sort}
+                  onChange={(e) => update({ sort: e.target.value })}
+                  aria-label="Sort"
+                  className="h-11 w-full sm:w-auto pl-10 pr-8 rounded-2xl bg-white border border-gray-200 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-green/30"
+                >
+                  {SORTS.map((s) => <option key={s.value} value={s.value}>Sort: {s.label}</option>)}
+                </select>
+              </div>
+            </div>
+
+            {/* Category chips */}
+            {blogCategories.length > 2 && (
+              <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
+                {blogCategories.map((cat) => (
+                  <button key={cat} type="button" onClick={() => update({ category: cat, type: null, difficulty: null })} className={chip(activeCategory === cat)}>
+                    {cat === 'all' ? 'All Articles' : cat}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Recipe-only filters */}
+            {isRecipeView && (recipeTypes.length > 1 || difficulties.length > 1) && (
+              <div className="flex flex-wrap items-center gap-3 bg-white/70 rounded-2xl p-3 border border-gray-100">
+                {recipeTypes.length > 1 && (
+                  <div className="flex gap-2 overflow-x-auto scrollbar-hide flex-1 min-w-0">
+                    {['all', ...recipeTypes].map((t) => (
+                      <button key={t} type="button" onClick={() => update({ type: t })}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+                          recipeType === t ? 'bg-brand-orange text-white' : 'bg-white text-gray-600 border border-gray-200 hover:bg-brand-orange/10'}`}>
+                        {t === 'all' ? 'All recipes' : t}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {difficulties.length > 1 && (
+                  <select value={difficulty} onChange={(e) => update({ difficulty: e.target.value })} aria-label="Difficulty"
+                    className="h-9 pl-3 pr-8 rounded-xl bg-white border border-gray-200 text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-orange/30">
+                    <option value="all">Any difficulty</option>
+                    {difficulties.map((d) => <option key={d} value={d}>{d}</option>)}
+                  </select>
+                )}
+              </div>
+            )}
+
+            {/* Result summary */}
+            <div className="flex items-center justify-between text-sm text-gray-500">
+              <span>
+                {filtered.length === 0 ? 'No results' : (
+                  <>Showing <b className="text-gray-700">{(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, filtered.length)}</b> of <b className="text-gray-700">{filtered.length}</b></>
+                )}
+              </span>
+              {hasFilters && (
+                <button type="button" onClick={clearAll} className="text-brand-green font-medium hover:underline flex items-center gap-1">
+                  <X className="w-3.5 h-3.5" /> Clear filters
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {status === 'loading' ? (
           <SkBlogGrid count={6} />
-        ) : filtered.length === 0 ? (
+        ) : nothingPublished || status === 'error' ? (
           <div className="text-center py-24">
             <div className="text-6xl mb-4">🍳</div>
             <h3 className="font-heading font-bold text-2xl text-gray-700 mb-2">
@@ -238,12 +429,22 @@ function BlogList() {
             </p>
             <Link to="/products" className="btn-primary">Browse Products</Link>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filtered.map((blog, i) => (
-              <BlogCard key={blog.key} blog={blog} index={i} />
-            ))}
+        ) : filtered.length === 0 ? (
+          <div className="text-center py-20">
+            <div className="text-5xl mb-4">🔍</div>
+            <h3 className="font-heading font-bold text-xl text-gray-700 mb-2">Nothing matches your filters</h3>
+            <p className="text-gray-500 mb-6">Try a different search or category.</p>
+            <button type="button" onClick={clearAll} className="btn-primary">Clear filters</button>
           </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {pageItems.map((blog, i) => (
+                <BlogCard key={blog.key} blog={blog} index={i} />
+              ))}
+            </div>
+            <Pagination page={page} totalPages={totalPages} onChange={goToPage} />
+          </>
         )}
       </div>
     </div>

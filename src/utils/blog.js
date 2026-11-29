@@ -45,12 +45,26 @@ export function normalizeRecipe(r) {
   };
 }
 
-/** Load published posts + recipes (featured first, then newest). Returns { items, categories }. */
-export async function fetchRecipesAndKnowledge({ limit = 50 } = {}) {
-  const [posts, recipes] = await Promise.all([
-    api.get('/blog', { params: { limit } }).then((r) => r.data.data).catch(() => null),
-    api.get('/recipes', { params: { limit } }).then((r) => r.data.data).catch(() => null),
-  ]);
+/** Every page of one public list (the API serves at most 50 per page). */
+async function fetchAllPages(path, maxPages = 20) {
+  const first = await api.get(path, { params: { limit: 50, page: 1 } }).then((r) => r.data.data);
+  const items = [...(first?.items || [])];
+  const pages = Math.min(maxPages, Math.ceil((first?.total || 0) / 50));
+  for (let page = 2; page <= pages; page++) {
+    const next = await api.get(path, { params: { limit: 50, page } }).then((r) => r.data.data);
+    items.push(...(next?.items || []));
+  }
+  return { ...first, items };
+}
+
+/**
+ * Load published posts + recipes (featured first, then newest). Returns { items, categories }.
+ * `all: true` loads every page (the Recipes & Knowledge page filters and paginates on the client);
+ * otherwise only the first `limit` of each (Home teaser).
+ */
+export async function fetchRecipesAndKnowledge({ limit = 50, all = false } = {}) {
+  const load = (path) => (all ? fetchAllPages(path) : api.get(path, { params: { limit } }).then((r) => r.data.data)).catch(() => null);
+  const [posts, recipes] = await Promise.all([load('/blog'), load('/recipes')]);
   if (!posts && !recipes) throw new Error('Could not load recipes and articles');
   const items = [
     ...(recipes?.items || []).map(normalizeRecipe),
