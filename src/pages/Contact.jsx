@@ -1,12 +1,12 @@
 import { motion } from 'framer-motion';
-import { Phone, Mail, MapPin, Clock, Send } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock, Send, Building2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import toast from 'react-hot-toast';
 import api from '@/services/api';
 import { useSiteContent } from '@/content/useSiteContent';
-import { safeHref, safeEmbedUrl } from '@/utils/safeUrl';
+import { safeHref } from '@/utils/safeUrl';
 
 const contactSchema = yup.object({
   name: yup.string().min(2, 'Name must be at least 2 characters').required('Name is required'),
@@ -34,6 +34,7 @@ export default function Contact() {
   const [addrMain, addrRest] = splitAddress(settings.address);
   const extraPhones = (c.extraPhones || []).filter(Boolean);
   const extraEmails = (c.extraEmails || []).filter(Boolean);
+  const locations = (Array.isArray(c.locations) ? c.locations : []).filter((l) => l && (l.label || l.address));
 
   const contactInfo = [
     { icon: Phone, title: 'Phone', value: settings.phone, extra: extraPhones, href: tel, sub: c.phoneNote, color: 'text-green-500 bg-green-50' },
@@ -177,36 +178,24 @@ export default function Contact() {
               </div>
             </div>
 
-            <div className="card overflow-hidden">
-              {safeEmbedUrl(c.mapEmbedUrl) ? (
-                <iframe
-                  src={safeEmbedUrl(c.mapEmbedUrl)}
-                  title={fill(c.mapLabel) || 'Map'}
-                  className="w-full h-48 border-0"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
-              ) : (
-                <div className="bg-brand-green/10 h-48 flex items-center justify-center">
-                  <div className="text-center">
-                    <MapPin className="w-10 h-10 text-brand-green mx-auto mb-2" />
-                    <div className="text-sm text-gray-600 font-medium">{fill(c.mapLabel)}</div>
-                    <div className="text-xs text-gray-400">{String(settings.address || '').replace(/\s*-\s*\d{6}\s*$/, '')}</div>
-                  </div>
+            {locations.length > 0 && (
+              <div className="card p-6">
+                <h3 className="font-heading font-bold text-brand-green-dark mb-4">{fill(c.locationsTitle) || 'Our Locations'}</h3>
+                <div className="space-y-4">
+                  {locations.map((loc, i) => (
+                    <div key={`${loc.label}-${i}`} className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-brand-green/10 text-brand-green flex items-center justify-center flex-shrink-0">
+                        {i === 0 ? <Building2 className="w-5 h-5" /> : <MapPin className="w-5 h-5" />}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold uppercase tracking-wider text-brand-orange">{fill(loc.label)}</div>
+                        <div className="text-sm text-gray-700 font-medium leading-relaxed mt-0.5">{fill(loc.address)}</div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              )}
-              <div className="p-4">
-                <a
-                  href={c.mapLink ? safeHref(c.mapLink) : `https://maps.google.com/?q=${encodeURIComponent(settings.address || '')}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block text-center text-sm text-brand-green hover:underline"
-                >
-                  Open in Google Maps →
-                </a>
               </div>
-            </div>
+            )}
           </motion.div>
         </div>
       </div>

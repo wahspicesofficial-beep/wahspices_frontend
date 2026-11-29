@@ -293,9 +293,11 @@ export const DEFAULT_BLOCKS = {
     ],
     "successMessage": "Message sent! We'll reply within 24 hours.",
     "followTitle": "Follow Us",
-    "mapLabel": "Wah Spices HQ",
-    "mapLink": "https://maps.google.com",
-    "mapEmbedUrl": ""
+    "locationsTitle": "Our Locations",
+    "locations": [
+      { "label": "HQ & Packed at", "address": "Ahmedabad, Gujarat" },
+      { "label": "Packed & Marketed by", "address": "{{address}}" }
+    ]
   },
   "feedback": {
     "title": "Share Your Feedback",

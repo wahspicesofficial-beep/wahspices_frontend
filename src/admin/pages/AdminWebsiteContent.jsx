@@ -157,6 +157,11 @@ const LINK_FIELDS = [
   { key: 'path', label: 'Link', placeholder: '/about or https://…' },
 ];
 
+const LOCATION_FIELDS = [
+  { key: 'label', label: 'Heading', placeholder: 'HQ & Packed at' },
+  { key: 'address', label: 'Address', placeholder: 'Ahmedabad, Gujarat — or {{address}} for the address in Settings' },
+];
+
 /* ───────────────────────── section editors ───────────────────────── */
 
 function HeaderEditor({ d, set }) {
@@ -241,10 +246,10 @@ function ContactEditor({ d, set }) {
       <StringList label="Subjects (form dropdown)" items={d.subjects} onChange={(v) => set({ subjects: v })} placeholder="Order Query" addLabel="Add subject" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Text label="Social box title" value={d.followTitle} onChange={(v) => set({ followTitle: v })} />
-        <Text label="Map label" value={d.mapLabel} onChange={(v) => set({ mapLabel: v })} />
-        <Text label="“Open in Google Maps” link" value={d.mapLink} onChange={(v) => set({ mapLink: v })} placeholder="https://maps.google.com/?q=…" />
-        <Text label="Map embed URL (optional)" value={d.mapEmbedUrl} onChange={(v) => set({ mapEmbedUrl: v })} placeholder="https://www.google.com/maps/embed?pb=…" hint="Google Maps → Share → Embed a map → copy the src URL." />
+        <Text label="Locations box title" value={d.locationsTitle} onChange={(v) => set({ locationsTitle: v })} placeholder="Our Locations" />
       </div>
+      <ObjectList label="Locations (HQ, packing unit, marketed by …)" items={d.locations} onChange={(v) => set({ locations: v })}
+        fields={LOCATION_FIELDS} newItem={{ label: '', address: '' }} addLabel="Add location" itemTitle={(x) => x.label || 'New location'} />
     </div>
   );
 }
