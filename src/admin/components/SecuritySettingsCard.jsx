@@ -18,7 +18,7 @@ function Toggle({ checked, onChange, label, disabled }) {
   );
 }
 
-/** Settings → Security: admin 2FA enforcement, idle timeout, max sessions, IP allow-list (enforced by the backend). */
+/** Settings → Security: admin 2FA enforcement, max sessions, IP allow-list (enforced by the backend). Session length is fixed: 1-day access, 7-day sliding refresh. */
 export default function SecuritySettingsCard() {
   const dispatch = useAppDispatch();
   const [form, setForm] = useState(null);
@@ -92,9 +92,11 @@ export default function SecuritySettingsCard() {
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label="Idle timeout (minutes, 0 = off)">
-              <input type="number" min={0} max={1440} className="input-field" disabled={disabled}
-                value={form.idleTimeoutMinutes} onChange={(e) => set('idleTimeoutMinutes', e.target.value)} />
+            <Field label="Session length">
+              <p className="text-[13px] leading-snug text-[color:var(--text-muted)]">
+                Sign-in lasts 1 day and renews itself automatically. Website admin stays signed in while used at least
+                once every 7 days (mobile app: 30 days). Sign a device out any time from Access Control → Sessions.
+              </p>
             </Field>
             <Field label="Max sessions per admin (0 = unlimited)">
               <input type="number" min={0} max={100} className="input-field" disabled={disabled}
