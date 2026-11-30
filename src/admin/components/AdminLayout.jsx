@@ -7,7 +7,7 @@ import {
   Undo2, CreditCard, UserRound, Handshake, Globe, Star, MessageSquareHeart, Inbox, Lock, PackageCheck,
 } from 'lucide-react';
 import { Building2, Split, HandCoins, Boxes, FileBadge, PieChart } from 'lucide-react';   // Company group
-import { Megaphone, BellRing } from 'lucide-react';   // Marketing group
+import { Megaphone, BellRing, MessageCircle } from 'lucide-react';   // Marketing group
 import { Map as MapIcon, Truck } from 'lucide-react';         // Website → Regions
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { adminLogout, fetchAdminMe } from '@/store/slices/adminSlice';
@@ -90,6 +90,7 @@ const ALL_NAV_GROUPS = [
     items: [
       { label: 'Campaigns', path: '/admin/marketing/campaigns', icon: Megaphone, module: 'Marketing' },
       { label: 'Broadcasts', path: '/admin/marketing/broadcasts', icon: BellRing, module: 'Marketing' },
+      { label: 'WhatsApp', path: '/admin/whatsapp', icon: MessageCircle, module: 'WhatsApp' },
     ],
   },
   {

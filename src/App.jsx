@@ -76,6 +76,7 @@ import AdminShipping      from '@/admin/pages/AdminShipping';
 import AdminFeedback      from '@/admin/pages/AdminFeedback';
 import AdminMessages      from '@/admin/pages/AdminMessages';
 import AdminCampaigns     from '@/admin/pages/AdminCampaigns';
+import AdminWhatsApp      from '@/admin/pages/AdminWhatsApp';
 import AdminBroadcasts    from '@/admin/pages/AdminBroadcasts';
 
 /* ── Page loader on every route change ── */
@@ -245,6 +246,7 @@ export default function App() {
           {/* Marketing */}
           <Route path="marketing/campaigns"  element={<AdminCampaigns />} />
           <Route path="marketing/broadcasts" element={<AdminBroadcasts />} />
+          <Route path="whatsapp"             element={<AdminWhatsApp />} />
           {/* Reports & System */}
           <Route path="analytics"      element={<AdminAnalytics />} />
           <Route path="reports"        element={<AdminReports />} />
