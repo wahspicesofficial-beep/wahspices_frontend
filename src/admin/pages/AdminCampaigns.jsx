@@ -118,7 +118,7 @@ function ChannelCards({ channels, reload }) {
               {!ch.configured && (
                 <div className="flex gap-2 rounded-[6px] bg-[color:var(--warning-bg)] px-3 py-2 text-[12px] text-[color:var(--warning)]">
                   <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-                  <span>{ch.notConfiguredReason}{ch.channel === 'WhatsApp' && ' Set WhatsApp:Enabled, AccessToken, PhoneNumberId and TemplateName in user-secrets / environment variables (see SECURITY.md).'}</span>
+                  <span>{ch.notConfiguredReason}{ch.channel === 'WhatsApp' && ' Connect your number in Admin → WhatsApp → Setup.'}</span>
                 </div>
               )}
               {u.pausedUntil && (
@@ -261,6 +261,7 @@ function Composer({ initial, channels, onClose, onSaved }) {
                   <input type="checkbox" disabled={!waReady} checked={f.sendWhatsApp} onChange={(e) => set({ sendWhatsApp: e.target.checked })} /><MessageCircle className="size-3.5" />WhatsApp {!waReady && <Badge tone="warning">not configured</Badge>}
                 </label>
               </div>
+              {f.sendWhatsApp && <WhatsAppPreview title={f.title} body={f.body} />}
             </FieldGroup>
 
             <FieldGroup label="Audience" required>
@@ -550,6 +551,25 @@ export default function AdminCampaigns() {
 
       {composer && <Composer initial={composer} channels={channels} onClose={() => setComposer(null)} onSaved={load} />}
       {detailId && <Detail id={detailId} onClose={() => setDetailId(null)} onChanged={load} onEdit={(c) => openEdit(c)} />}
+    </div>
+  );
+}
+
+/** How the campaign looks on WhatsApp — the approved “wah_offer” template filled with this campaign. */
+function WhatsAppPreview({ title, body }) {
+  const oneLine = (t) => (t || '').split(/\s+/).filter(Boolean).join(' ');
+  return (
+    <div className="mt-3 rounded-[8px] bg-[#efeae2] p-3 text-[13px]">
+      <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-black/50">WhatsApp preview</div>
+      <div className="max-w-sm">
+        <div className="whitespace-pre-wrap rounded-[8px] rounded-tl-none bg-white px-3 py-2 text-black shadow-sm">
+          Hi Priya 👋{'\n\n'}<b>{oneLine(title) || 'New from Wah Spices'}</b>{'\n\n'}{oneLine(body) || 'Check out our latest masalas and offers.'}
+          {'\n\n'}Tap below to shop freshly ground masalas from Wah Spices.
+          <div className="mt-1 text-[11.5px] text-black/45">Wah Spices · Reply STOP to unsubscribe</div>
+        </div>
+        <div className="mt-0.5 rounded-[8px] bg-white py-2 text-center text-[13px] font-bold text-[#027eb5] shadow-sm">Shop now</div>
+      </div>
+      <p className="mt-2 text-[11.5px] text-black/55">The text is sent as one paragraph (WhatsApp templates don’t allow line breaks in variables). The image and button link are used for email only. Paid by Meta per message — needs a payment method on your WhatsApp account.</p>
     </div>
   );
 }
