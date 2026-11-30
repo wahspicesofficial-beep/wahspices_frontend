@@ -1,16 +1,17 @@
 // Admin → WhatsApp: chat inbox, automatic notifications, templates and setup (Meta WhatsApp Cloud API).
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Bell, LayoutTemplate, MessagesSquare, Settings2 } from 'lucide-react';
+import { Bell, Bot, LayoutTemplate, MessagesSquare, Settings2 } from 'lucide-react';
 import api from '@/services/api';
 import { Badge, PageHeader, Tabs } from '@/admin/ui';
 import { unwrap } from '@/admin/components/whatsapp/waUtils';
 import WaInbox from '@/admin/components/whatsapp/WaInbox';
 import WaNotifications from '@/admin/components/whatsapp/WaNotifications';
+import WaAutoReply from '@/admin/components/whatsapp/WaAutoReply';
 import WaTemplates from '@/admin/components/whatsapp/WaTemplates';
 import WaSetup from '@/admin/components/whatsapp/WaSetup';
 
-const TABS = ['inbox', 'notifications', 'templates', 'setup'];
+const TABS = ['inbox', 'auto-reply', 'notifications', 'templates', 'setup'];
 
 export default function AdminWhatsApp() {
   const [params, setParams] = useSearchParams();
@@ -32,11 +33,13 @@ export default function AdminWhatsApp() {
           : <Badge tone="danger">Not connected — see Setup</Badge>)} />
       <Tabs value={tab} onChange={(v) => setParams(v === 'inbox' ? {} : { tab: v })} items={[
         { value: 'inbox', label: 'Inbox', icon: MessagesSquare, count: unread || null },
+        { value: 'auto-reply', label: 'Auto-reply', icon: Bot },
         { value: 'notifications', label: 'Automatic messages', icon: Bell },
         { value: 'templates', label: 'Templates', icon: LayoutTemplate },
         { value: 'setup', label: 'Setup', icon: Settings2 },
       ]} />
       {tab === 'inbox' && <WaInbox status={status} onUnread={setUnread} />}
+      {tab === 'auto-reply' && <WaAutoReply />}
       {tab === 'notifications' && <WaNotifications />}
       {tab === 'templates' && <WaTemplates status={status} />}
       {tab === 'setup' && <WaSetup status={status} reload={loadStatus} />}
