@@ -1,13 +1,21 @@
 // Admin → WhatsApp → Setup: connection status, webhook, test message, business profile, QR codes.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { CheckCircle2, Circle, Copy, ExternalLink, Link2, QrCode, RefreshCw, Send, Trash2, XCircle } from 'lucide-react';
+import { Camera, CheckCircle2, Circle, Copy, ExternalLink, Link2, QrCode, RefreshCw, Send, Store, Trash2, XCircle } from 'lucide-react';
 import api from '@/services/api';
 import { Badge, Button, Card, Field, Skeleton } from '@/admin/ui';
 import { errMsg, unwrap } from './waUtils';
 
 const copy = (t) => navigator.clipboard?.writeText(t).then(() => toast.success('Copied'), () => toast.error('Copy failed'));
-const VERTICALS = ['GROCERY', 'RESTAURANT', 'RETAIL', 'OTHER'];
+// WhatsApp business categories (value sent to Meta → label customers see).
+const VERTICALS = [
+  ['RETAIL', 'Shopping & retail'], ['GROCERY', 'Grocery store / supermarket'], ['RESTAURANT', 'Restaurant / food'],
+  ['APPAREL', 'Clothing & apparel'], ['BEAUTY', 'Beauty, spa & salon'], ['HEALTH', 'Medical & health'], ['EDU', 'Education'],
+  ['ENTERTAIN', 'Entertainment'], ['EVENT_PLAN', 'Event planning & service'], ['FINANCE', 'Finance & banking'],
+  ['HOTEL', 'Hotel & lodging'], ['TRAVEL', 'Travel & transportation'], ['AUTO', 'Automotive'],
+  ['PROF_SERVICES', 'Professional services'], ['NONPROFIT', 'Non-profit'], ['GOVT', 'Public service'], ['OTHER', 'Other'],
+];
+const PHOTO_MAX = 5 * 1024 * 1024;
 
 export default function WaSetup({ status, reload }) {
   if (!status) return <Skeleton className="h-64 w-full" />;
@@ -122,7 +130,7 @@ function ProfileCard({ disabled }) {
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
     if (disabled) return;
-    try { const d = unwrap(await api.get('/admin/whatsapp/profile')) || {}; setF({ about: d.about || '', address: d.address || '', description: d.description || '', email: d.email || '', websites: (d.websites || []).join('\n'), vertical: d.vertical || 'GROCERY', picture: d.profile_picture_url }); }
+    try { const d = unwrap(await api.get('/admin/whatsapp/profile')) || {}; setF({ about: d.about || '', address: d.address || '', description: d.description || '', email: d.email || '', websites: (d.websites || []).join('\n'), vertical: d.vertical && d.vertical !== 'UNDEFINED' ? d.vertical : 'RETAIL', picture: d.profile_picture_url }); }
     catch (e) { setErr(errMsg(e, 'Profile could not be loaded')); }
   }, [disabled]);
   useEffect(() => { load(); }, [load]);
@@ -141,12 +149,12 @@ function ProfileCard({ disabled }) {
       <div className="space-y-2.5 p-3">
         {disabled ? <p className="text-[12.5px] text-[color:var(--text-muted)]">Available once WhatsApp is connected.</p> : !f ? (err ? <p className="text-[12.5px] text-[color:var(--danger)]">{err}</p> : <Skeleton className="h-40 w-full" />) : (
           <>
-            {f.picture && <img src={f.picture} alt="" className="size-14 rounded-full object-cover" />}
+            <ProfilePhoto url={f.picture} onChange={(url) => setF((x) => ({ ...x, picture: url }))} />
             <Field label="About (status line)" hint={`${f.about.length}/139`}><input className="input-field w-full" maxLength={139} value={f.about} onChange={set('about')} /></Field>
             <Field label="Description"><textarea className="input-field min-h-16 w-full py-2" maxLength={512} value={f.description} onChange={set('description')} /></Field>
             <div className="grid gap-2 sm:grid-cols-2">
               <Field label="Email"><input className="input-field w-full" value={f.email} onChange={set('email')} /></Field>
-              <Field label="Category"><select className="input-field w-full" value={f.vertical} onChange={set('vertical')}>{VERTICALS.map((v) => <option key={v} value={v}>{v.toLowerCase()}</option>)}</select></Field>
+              <Field label="Category"><select className="input-field w-full" value={f.vertical} onChange={set('vertical')}>{VERTICALS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}</select></Field>
             </div>
             <Field label="Address"><input className="input-field w-full" maxLength={256} value={f.address} onChange={set('address')} /></Field>
             <Field label="Websites (one per line, max 2)"><textarea className="input-field min-h-14 w-full py-2" value={f.websites} onChange={set('websites')} /></Field>
@@ -155,6 +163,52 @@ function ProfileCard({ disabled }) {
         )}
       </div>
     </Card>
+  );
+}
+
+function ProfilePhoto({ url, onChange }) {
+  const input = useRef(null);
+  const [preview, setPreview] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setErr('');
+    if (!['image/jpeg', 'image/png'].includes(file.type)) { setErr('Use a JPG or PNG photo.'); return; }
+    if (file.size > PHOTO_MAX) { setErr('The photo must be smaller than 5 MB.'); return; }
+    const local = URL.createObjectURL(file);
+    const dims = await new Promise((ok) => { const img = new Image(); img.onload = () => ok([img.naturalWidth, img.naturalHeight]); img.onerror = () => ok([0, 0]); img.src = local; });
+    if (dims[0] < 192 || dims[1] < 192) { URL.revokeObjectURL(local); setErr('The photo is too small — use at least 640 × 640 px.'); return; }
+    setPreview(local);
+    setBusy(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const d = unwrap(await api.post('/admin/whatsapp/profile/photo', fd, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 120000 }));
+      onChange(d?.pictureUrl || url);
+      toast.success('Profile photo updated on WhatsApp');
+    } catch (ex) { setPreview(null); setErr(errMsg(ex, 'The photo could not be updated')); } finally { setBusy(false); }
+  };
+  const shown = preview || url;
+  return (
+    <div className="flex items-center gap-3">
+      <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label="Change profile photo"
+        className="group relative size-16 shrink-0 overflow-hidden rounded-full border border-[color:var(--border)] bg-[color:var(--surface-secondary)]">
+        {shown ? <img src={shown} alt="" className="size-full object-cover" /> : <Store className="m-auto size-7 text-[color:var(--text-muted)]" />}
+        <span className={`absolute inset-0 flex items-center justify-center bg-black/45 text-white transition-opacity ${busy ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+          {busy ? <RefreshCw className="size-5 animate-spin" /> : <Camera className="size-5" />}
+        </span>
+      </button>
+      <div className="min-w-0 text-[12px] text-[color:var(--text-muted)]">
+        <Button size="sm" variant="secondary" loading={busy} onClick={() => input.current?.click()}><Camera className="size-3.5" />{url ? 'Change photo' : 'Upload photo'}</Button>
+        <div className="mt-1">Square JPG/PNG, 640 × 640 px recommended, under 5 MB. Shown as a circle — keep the logo centred.</div>
+        {err && <div className="mt-1 text-[color:var(--danger)]">{err}</div>}
+      </div>
+      <input ref={input} type="file" accept="image/jpeg,image/png" className="hidden" onChange={pick} />
+    </div>
   );
 }
 
