@@ -9,7 +9,6 @@ import { useHeroSlides, HeroBackdrop, HeroCaption, HeroArrows } from '@/componen
 import { fetchRecipesAndKnowledge } from '@/utils/blog';
 import { useSiteContent } from '@/content/useSiteContent';
 import { slideFrom } from '@/utils/motion';
-import HeroSpices from '@/components/three/HeroSpices';
 import { gsap, SplitText, useGSAP, MOTION_OK, countUp } from '@/animation/gsap';
 
 /* Hero background spice photo from Unsplash */
@@ -95,9 +94,6 @@ export default function Home() {
           {/* Warm bottom vignette */}
           <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-brand-green-dark to-transparent" />
         </div>
-
-        {/* 3D floating spices (three.js) — capable devices only, loads after the page is idle */}
-        <HeroSpices />
 
         <HeroArrows hero={hero} />
 
