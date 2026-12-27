@@ -88,7 +88,9 @@
     scrollbar-width: none;
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;
+    scroll-padding-inline: 1rem;   /* snapping respects the side padding — first pill doesn't stick to the screen edge */
   }
+  @media (min-width: 640px) { .pill-row { scroll-padding-inline: 0.25rem; } }
   .pill-row::-webkit-scrollbar { display: none; }
   .pill-row > * { flex-shrink: 0; scroll-snap-align: start; }
   .shadow-pill { box-shadow: 0 4px 12px rgba(26, 92, 46, 0.25); }

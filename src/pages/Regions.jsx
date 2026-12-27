@@ -303,7 +303,7 @@ export default function Regions() {
       <section ref={explorerRef} className="spice-pattern-bg scroll-mt-16 py-12 md:py-16" aria-label="India spice map">
         <div className="container-custom">
           <div className="grid items-start gap-8 lg:grid-cols-12">
-            <div className="order-2 lg:col-span-5" aria-live="polite">
+            <div className="order-2 min-w-0 lg:col-span-5" aria-live="polite">
               <AnimatePresence mode="wait">
                 <motion.div key={region?.slug || 'index'} {...fade}>
                   {slug
@@ -312,7 +312,7 @@ export default function Regions() {
                 </motion.div>
               </AnimatePresence>
             </div>
-            <div className="order-1 lg:col-span-7">
+            <div className="order-1 min-w-0 lg:col-span-7">
               <div className="rounded-3xl bg-white p-3 shadow-card sm:p-5">
                 <IndiaMap regions={mapRegions} selectedId={region?.mapStateId} onSelect={pick} className="mx-auto max-w-[560px]" />
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3">

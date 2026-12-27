@@ -103,7 +103,7 @@ function CategoryShowcase() {
       {/* Scroll strip: the inner row is w-max + mx-auto → centred when it fits, scrollable from the FIRST tab when it
           doesn't (justify-center on an overflowing flex row cuts off the left tabs). Vertical padding gives the active
           pill's shadow room — overflow-x-auto also clips vertically, which drew a square box around it. */}
-      <div className="-mx-4 mb-4 overflow-x-auto scrollbar-hide overscroll-x-contain px-4 pt-1 pb-4 snap-x snap-proximity sm:mx-0 sm:px-1">
+      <div className="-mx-4 mb-4 overflow-x-auto scrollbar-hide overscroll-x-contain px-4 pt-1 pb-4 snap-x snap-proximity scroll-px-4 sm:mx-0 sm:px-1 sm:scroll-px-1">
       <div className="mx-auto flex w-max gap-2" role="tablist" aria-label="Product categories">
         {visible.map((c) => {
           const i = cats.indexOf(c);
