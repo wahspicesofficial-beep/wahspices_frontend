@@ -100,7 +100,11 @@ function CategoryShowcase() {
       onBlur={() => setPaused(false)}
     >
       {/* Category tabs */}
-      <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2 mb-6 md:justify-center" role="tablist" aria-label="Product categories">
+      {/* Scroll strip: the inner row is w-max + mx-auto → centred when it fits, scrollable from the FIRST tab when it
+          doesn't (justify-center on an overflowing flex row cuts off the left tabs). Vertical padding gives the active
+          pill's shadow room — overflow-x-auto also clips vertically, which drew a square box around it. */}
+      <div className="-mx-4 mb-4 overflow-x-auto scrollbar-hide overscroll-x-contain px-4 pt-1 pb-4 snap-x snap-proximity sm:mx-0 sm:px-1">
+      <div className="mx-auto flex w-max gap-2" role="tablist" aria-label="Product categories">
         {visible.map((c) => {
           const i = cats.indexOf(c);
           const on = i === active;
@@ -111,8 +115,8 @@ function CategoryShowcase() {
               role="tab"
               aria-selected={on}
               onClick={() => pick(i)}
-              className={`relative overflow-hidden flex items-center gap-2 px-5 py-2.5 rounded-full whitespace-nowrap font-body font-medium text-sm transition-all ${
-                on ? 'bg-brand-green text-white shadow-brand' : 'bg-white text-gray-600 hover:bg-brand-green/10 hover:text-brand-green border border-gray-200'
+              className={`relative isolate flex shrink-0 snap-start items-center gap-2 overflow-hidden rounded-full border px-4 py-2 text-[13px] sm:px-5 sm:py-2.5 sm:text-sm whitespace-nowrap font-body font-medium transition-colors [transform:translateZ(0)] ${
+                on ? 'border-brand-green bg-brand-green text-white shadow-[0_4px_12px_rgba(26,92,46,0.25)]' : 'border-gray-200 bg-white text-gray-600 hover:bg-brand-green/10 hover:text-brand-green'
               }`}
             >
               {c.icon && <span>{c.icon}</span>}
@@ -122,13 +126,14 @@ function CategoryShowcase() {
                 <span
                   key={`${c.slug}-${paused || hidden ? 'p' : 'r'}`}
                   aria-hidden="true"
-                  className="absolute bottom-0 h-[3px] bg-brand-orange/90 left-0"
-                  style={{ width: '100%', transformOrigin: 'left', animation: paused || hidden ? 'none' : `wahTabProgress ${ROTATE_MS}ms linear forwards` }}
+                  className="pointer-events-none absolute inset-x-4 bottom-1 h-[2px] rounded-full bg-brand-orange/90"
+                  style={{ transformOrigin: 'left', animation: paused || hidden ? 'none' : `wahTabProgress ${ROTATE_MS}ms linear forwards` }}
                 />
               )}
             </button>
           );
         })}
+      </div>
       </div>
       <style>{'@keyframes wahTabProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}@media (prefers-reduced-motion: reduce){[aria-hidden="true"][style*="wahTabProgress"]{animation:none!important}}'}</style>
 

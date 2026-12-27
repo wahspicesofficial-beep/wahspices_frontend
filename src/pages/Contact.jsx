@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import api from '@/services/api';
 import { useSiteContent } from '@/content/useSiteContent';
 import { safeHref } from '@/utils/safeUrl';
+import { slideFrom } from '@/utils/motion';
 
 const contactSchema = yup.object({
   name: yup.string().min(2, 'Name must be at least 2 characters').required('Name is required'),
@@ -97,8 +98,8 @@ export default function Contact() {
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
           <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={slideFrom(-1, 40)}
+            whileInView={{ opacity: 1, x: 0, y: 0 }}
             viewport={{ once: true }}
             className="lg:col-span-3"
           >
@@ -153,8 +154,8 @@ export default function Contact() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={slideFrom(1, 40)}
+            whileInView={{ opacity: 1, x: 0, y: 0 }}
             viewport={{ once: true }}
             className="lg:col-span-2 space-y-5"
           >

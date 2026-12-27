@@ -314,7 +314,7 @@ function BlogList() {
   const clearAll = () => { setSearchText(''); setParams({}, { replace: true }); };
 
   const chip = (active) => `px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all capitalize ${
-    active ? 'bg-brand-green text-white shadow-brand' : 'bg-white text-gray-600 hover:bg-brand-green/10 border border-gray-200'
+    active ? 'bg-brand-green text-white shadow-pill' : 'bg-white text-gray-600 hover:bg-brand-green/10 border border-gray-200'
   }`;
   const nothingPublished = status !== 'loading' && data.items.length === 0;
 
@@ -367,7 +367,7 @@ function BlogList() {
 
             {/* Category chips */}
             {blogCategories.length > 2 && (
-              <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
+              <div className="pill-row">
                 {blogCategories.map((cat) => (
                   <button key={cat} type="button" onClick={() => update({ category: cat, type: null, difficulty: null })} className={chip(activeCategory === cat)}>
                     {cat === 'all' ? 'All Articles' : cat}

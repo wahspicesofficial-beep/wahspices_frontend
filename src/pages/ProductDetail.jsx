@@ -10,6 +10,7 @@ import ProductCard from '@/components/ui/ProductCard';
 import { SkProductDetail } from '@/components/ui/Skeleton';
 import toast from 'react-hot-toast';
 import { defaultVariant, toCartItem, prettyCategory, isPurchasable } from '@/utils/product';
+import { slideFrom } from '@/utils/motion';
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -100,7 +101,7 @@ export default function ProductDetail() {
 
       <div className="container-custom py-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-16">
-          <motion.div initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
+          <motion.div initial={slideFrom(-1)} animate={{ opacity: 1, x: 0, y: 0 }} className="space-y-4">
             <div
               className={`relative rounded-3xl overflow-hidden flex items-center justify-center shadow-2xl ${product.image ? 'aspect-[4/5] w-full max-w-[512px] mx-auto' : 'aspect-square'}`}
               style={{ backgroundColor: product.image ? '#f5efe3' : (product.bgColor || '#1a5c2e') }}
@@ -135,7 +136,7 @@ export default function ProductDetail() {
             </div>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} className="space-y-5">
+          <motion.div initial={slideFrom(1)} animate={{ opacity: 1, x: 0, y: 0 }} className="space-y-5">
             <div className="flex items-center gap-2">
               <Link to={`/products?category=${product.category}`} className="badge-green">{prettyCategory(product.category)}</Link>
               {product.subCategory && <Link to={`/products?category=${product.category}&sub=${product.subCategory}`} className="badge bg-orange-50 text-orange-700 text-xs">{prettyCategory(product.subCategory)}</Link>}

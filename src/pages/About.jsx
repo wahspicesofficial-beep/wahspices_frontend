@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Leaf, Shield, Award, Heart, Users, MapPin, Star, Truck, Sparkles, ThumbsUp } from 'lucide-react';
 import { useSiteContent } from '@/content/useSiteContent';
 import { safeHref } from '@/utils/safeUrl';
+import { slideFrom } from '@/utils/motion';
 
 // Icon names an admin can pick for a value card; colours cycle in the original order (purely visual).
 const VALUE_ICONS = { Leaf, Shield, Award, Heart, Users, MapPin, Star, Truck, Sparkles, ThumbsUp };
@@ -44,7 +45,7 @@ export default function About() {
       <section className="section-padding bg-white">
         <div className="container-custom">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <motion.div initial={{ opacity: 0, x: -40 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
+            <motion.div initial={slideFrom(-1, 40)} whileInView={{ opacity: 1, x: 0, y: 0 }} viewport={{ once: true }}>
               <h2 className="section-title mb-4">
                 {fill(about.missionTitle)} <span className="text-gradient">{fill(about.missionHighlight)}</span>
               </h2>
@@ -61,8 +62,8 @@ export default function About() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, x: 40 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={slideFrom(1, 40)}
+              whileInView={{ opacity: 1, x: 0, y: 0 }}
               viewport={{ once: true }}
               className="relative"
             >

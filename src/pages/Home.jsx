@@ -8,6 +8,7 @@ import RegionalFlavours from '@/components/sections/RegionalFlavours';
 import { useHeroSlides, HeroBackdrop, HeroCaption, HeroArrows } from '@/components/sections/HeroSlides';
 import { fetchRecipesAndKnowledge } from '@/utils/blog';
 import { useSiteContent } from '@/content/useSiteContent';
+import { slideFrom } from '@/utils/motion';
 
 /* Hero background spice photo from Unsplash */
 const HERO_BG =
@@ -272,8 +273,8 @@ export default function Home() {
         <div className="container-custom">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <motion.div
-              initial={{ opacity: 0, x: -32 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={slideFrom(-1, 32)}
+              whileInView={{ opacity: 1, x: 0, y: 0 }}
               viewport={{ once: true }}
             >
               <span className="inline-flex items-center gap-1.5 bg-brand-green/10 text-brand-green text-sm font-body font-semibold px-4 py-1.5 rounded-full mb-4">
@@ -311,8 +312,8 @@ export default function Home() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, x: 32 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={slideFrom(1, 32)}
+              whileInView={{ opacity: 1, x: 0, y: 0 }}
               viewport={{ once: true }}
               className="grid grid-cols-2 gap-4"
             >

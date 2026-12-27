@@ -91,14 +91,14 @@ export default function Help() {
         </div>
 
         {/* Category Filter */}
-        <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2 mb-6">
+        <div className="pill-row mb-5">
           {allCategories.map((cat) => (
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
               className={`px-5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all capitalize ${
                 activeCategory === cat
-                  ? 'bg-brand-green text-white shadow-brand'
+                  ? 'bg-brand-green text-white shadow-pill'
                   : 'bg-white text-gray-600 hover:bg-brand-green/10 border border-gray-200'
               }`}
             >
