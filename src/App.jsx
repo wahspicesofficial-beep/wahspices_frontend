@@ -50,6 +50,7 @@ const History = lazyWithRetry(() => import('@/pages/History'));
 const Help = lazyWithRetry(() => import('@/pages/Help'));
 const TrackOrder = lazyWithRetry(() => import('@/pages/TrackOrder'));
 const Unsubscribe = lazyWithRetry(() => import('@/pages/Unsubscribe'));
+const Regions = lazyWithRetry(() => import('@/pages/Regions'));   // India map + state stories
 const ShippingPolicy = lazyWithRetry(() => import('@/pages/PolicyPages').then((m) => ({ default: m.ShippingPolicy })));
 const ReturnPolicy = lazyWithRetry(() => import('@/pages/PolicyPages').then((m) => ({ default: m.ReturnPolicy })));
 const PrivacyPolicy = lazyWithRetry(() => import('@/pages/PolicyPages').then((m) => ({ default: m.PrivacyPolicy })));
