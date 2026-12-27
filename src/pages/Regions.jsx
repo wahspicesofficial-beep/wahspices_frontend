@@ -58,7 +58,7 @@ function RegionHero({ region, preview }) {
         <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-sm font-body font-semibold backdrop-blur-sm">
           🗺️ Regional Flavours{region.featuredMasala ? ` · ${region.featuredMasala}` : ''}
         </span>
-        <h1 className="font-body font-black leading-[1.05]" style={{ fontSize: 'clamp(2.4rem, 7vw, 4.75rem)' }}>{region.name}</h1>
+        <h1 data-split key={region.name} className="font-body font-black leading-[1.05]" style={{ fontSize: 'clamp(2.4rem, 7vw, 4.75rem)' }}>{region.name}</h1>
         {region.tagline && <p className="mt-2 font-accent text-2xl text-brand-orange md:text-3xl">{region.tagline}</p>}
         {region.cardText && <p className="mt-4 max-w-2xl font-body text-base leading-relaxed text-white/85 md:text-lg">{region.cardText}</p>}
         <div className="mt-7 flex flex-wrap gap-3">
@@ -89,7 +89,7 @@ function IndexHero({ count }) {
           <Link to="/" className="hover:text-white">Home</Link><ChevronRight className="h-3 w-3" /><span className="text-white">Regions</span>
         </nav>
         <span className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-body font-semibold text-green-200">🗺️ Regional Flavours</span>
-        <h1 className="mb-4 font-body text-4xl font-black md:text-6xl">Every Masala Tells a <span className="text-brand-orange">State&apos;s Story</span></h1>
+        <h1 data-split className="mb-4 font-body text-4xl font-black md:text-6xl">Every Masala Tells a <span className="text-brand-orange">State&apos;s Story</span></h1>
         <p className="mx-auto max-w-2xl text-lg leading-relaxed text-green-200">
           Explore India&apos;s spice map: where our spices grow, how they are made, and the dishes each region is famous for.
           {count > 0 && ` ${count} regional stories and counting.`}
@@ -165,7 +165,7 @@ function IndexPanel({ regions, onPick }) {
   return (
     <div>
       <div className="text-xs font-body font-bold uppercase tracking-wider text-brand-orange">Pick a state</div>
-      <h2 className="mt-1 font-body text-3xl font-black text-gray-900">Where does your masala come from?</h2>
+      <h2 data-split className="mt-1 font-body text-3xl font-black text-gray-900">Where does your masala come from?</h2>
       <p className="mt-2 font-body text-gray-600">Tap a highlighted state on the map — or choose one below — to read its story, see what grows there and shop its masalas.</p>
       <ul className="mt-6 flex flex-wrap gap-2">
         {regions.map((r) => (

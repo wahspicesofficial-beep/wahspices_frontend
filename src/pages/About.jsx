@@ -30,7 +30,7 @@ export default function About() {
         <div className="container-custom relative z-10 text-center">
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}>
             <span className="badge bg-white/10 text-green-300 border border-white/20 mb-4">{fill(about.heroBadge)}</span>
-            <h1 className="text-4xl md:text-6xl font-heading font-bold mb-4">
+            <h1 data-split key={fill(about.heroTitle)} className="text-4xl md:text-6xl font-heading font-bold mb-4">
               {fill(about.heroTitle)}
             </h1>
             <p className="font-accent text-2xl text-brand-orange mb-6">"{settings.tagline}"</p>
@@ -118,7 +118,7 @@ export default function About() {
       <section className="section-padding bg-white">
         <div className="container-custom">
           <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
-            <h2 className="section-title">{fill(about.teamTitle)} <span className="text-brand-red">{fill(about.teamHighlight)}</span> {fill(about.teamTitleSuffix)}</h2>
+            <h2 data-split key={`${fill(about.teamTitle)}|${fill(about.teamHighlight)}|${fill(about.teamTitleSuffix)}`} className="section-title">{fill(about.teamTitle)} <span className="text-brand-red">{fill(about.teamHighlight)}</span> {fill(about.teamTitleSuffix)}</h2>
           </motion.div>
           <div className="flex justify-center">
             {team.map((member, i) => (
@@ -147,7 +147,7 @@ export default function About() {
       {/* CTA */}
       <section className="section-padding bg-brand-green-dark text-white text-center">
         <div className="container-custom">
-          <h2 className="text-3xl md:text-4xl font-heading font-bold mb-4">
+          <h2 data-split key={fill(about.ctaTitle)} className="text-3xl md:text-4xl font-heading font-bold mb-4">
             {fill(about.ctaTitle)}
           </h2>
           <p className="text-green-300 mb-8 max-w-xl mx-auto">

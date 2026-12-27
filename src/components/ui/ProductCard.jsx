@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, ShoppingCart, Star, MapPin } from 'lucide-react';
+import { Heart, ShoppingCart, Star, MapPin, Check } from 'lucide-react';
+import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useMotionTemplate, useReducedMotion } from 'framer-motion';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { addItem } from '@/store/slices/cartSlice';
 import { toggleWishlistItem } from '@/store/slices/wishlistSlice';
@@ -9,6 +10,26 @@ import { defaultVariant, toCartItem, isPurchasable } from '@/utils/product';
 
 export default function ProductCard({ product }) {
   const [isHovered, setIsHovered] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+  const addedTimer = useRef(null);
+
+  // ── 3D tilt + light sheen that follow the mouse (framer-motion springs; mouse only, never on touch) ──
+  const reduce = useReducedMotion();
+  const px = useMotionValue(0.5);
+  const py = useMotionValue(0.5);
+  const spring = { stiffness: 220, damping: 20, mass: 0.6 };
+  const rotateX = useSpring(useTransform(py, [0, 1], [6, -6]), spring);
+  const rotateY = useSpring(useTransform(px, [0, 1], [-7, 7]), spring);
+  const sheenX = useTransform(px, (v) => `${v * 100}%`);
+  const sheenY = useTransform(py, (v) => `${v * 100}%`);
+  const sheen = useMotionTemplate`radial-gradient(260px circle at ${sheenX} ${sheenY}, rgba(255,255,255,0.38), transparent 60%)`;
+  const onPointerMove = (e) => {
+    if (reduce || e.pointerType !== 'mouse') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    px.set((e.clientX - r.left) / r.width);
+    py.set((e.clientY - r.top) / r.height);
+  };
+  const resetTilt = () => { px.set(0.5); py.set(0.5); };
   const dispatch = useAppDispatch();
   const wishlistItems = useAppSelector((s) => s.wishlist.items);
   const wishlisted = wishlistItems.some((i) => i.id === product.id);
@@ -26,7 +47,7 @@ export default function ProductCard({ product }) {
   const retryTimer = useRef(null);
   const original = product.thumb || product.image;
   useEffect(() => { retries.current = 0; setImgSrc(original); }, [original]);
-  useEffect(() => () => clearTimeout(retryTimer.current), []);
+  useEffect(() => () => { clearTimeout(retryTimer.current); clearTimeout(addedTimer.current); }, []);
   useEffect(() => {
     if (imgSrc || !original) return undefined;
     const again = () => { retries.current = 0; setImgSrc(original); };
@@ -51,6 +72,9 @@ export default function ProductCard({ product }) {
     e.preventDefault();
     if (outOfStock) return;
     dispatch(addItem(toCartItem(product, variant)));
+    setJustAdded(true);
+    clearTimeout(addedTimer.current);
+    addedTimer.current = setTimeout(() => setJustAdded(false), 1400);
     toast.success(`${product.name}${weight ? ` (${weight})` : ''} added to cart!`, {
       icon: '🛒',
       style: { borderRadius: '12px', fontFamily: 'Poppins, sans-serif' },
@@ -69,13 +93,25 @@ export default function ProductCard({ product }) {
   const discount = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
 
   return (
-    <Link to={`/product/${product.slug}`} className="block">
-      <div
-        className="bg-white rounded-2xl shadow-card hover:shadow-card-hover transition-all duration-300 overflow-hidden cursor-pointer"
+    <Link to={`/product/${product.slug}`} className="block [perspective:900px]">
+      <motion.div
+        className="relative bg-white rounded-2xl shadow-card hover:shadow-card-hover transition-shadow duration-300 overflow-hidden cursor-pointer"
         onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        style={{ transform: isHovered ? 'translateY(-4px)' : 'translateY(0)' }}
+        onMouseLeave={() => { setIsHovered(false); resetTilt(); }}
+        onPointerMove={onPointerMove}
+        style={reduce ? undefined : { rotateX, rotateY, transformStyle: 'preserve-3d' }}
+        whileHover={reduce ? undefined : { y: -6 }}
+        whileTap={{ scale: 0.985 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 22 }}
       >
+        {/* light sheen that follows the cursor */}
+        {!reduce && (
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-20 rounded-2xl mix-blend-soft-light transition-opacity duration-300"
+            style={{ background: sheen, opacity: isHovered ? 1 : 0 }}
+          />
+        )}
         <div
           className={`relative flex items-center justify-center overflow-hidden ${imgSrc ? 'aspect-[4/5]' : 'h-52'}`}
           style={{ backgroundColor: imgSrc ? '#f5efe3' : (product.bgColor || '#1a5c2e') }}
@@ -126,14 +162,27 @@ export default function ProductCard({ product }) {
             )}
           </div>
 
-          <button
+          <motion.button
+            type="button"
             onClick={handleWishlist}
-            className={`absolute top-2.5 right-2.5 w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 shadow ${
+            whileTap={{ scale: 0.8 }}
+            aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+            aria-pressed={wishlisted}
+            className={`absolute top-2.5 right-2.5 z-30 w-7 h-7 rounded-full flex items-center justify-center transition-colors duration-200 shadow ${
               wishlisted ? 'bg-brand-red text-white' : 'bg-white/85 text-gray-400 hover:text-brand-red hover:bg-white'
             }`}
           >
-            <Heart className="w-3.5 h-3.5" fill={wishlisted ? 'currentColor' : 'none'} />
-          </button>
+            {/* heart pops when it changes */}
+            <motion.span
+              key={wishlisted ? 'on' : 'off'}
+              initial={{ scale: 0.4 }}
+              animate={{ scale: wishlisted ? [1.45, 1] : 1 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 14 }}
+              className="flex"
+            >
+              <Heart className="w-3.5 h-3.5" fill={wishlisted ? 'currentColor' : 'none'} />
+            </motion.span>
+          </motion.button>
 
           {product.state && (
             <div className="absolute bottom-2.5 left-2.5 flex items-center gap-1 bg-black/35 backdrop-blur-sm text-white text-[10px] font-body px-2 py-0.5 rounded-full">
@@ -183,18 +232,32 @@ export default function ProductCard({ product }) {
               {mrp > price && <span className="font-body text-xs text-gray-400 line-through">₹{mrp}</span>}
             </div>
 
-            <button
+            <motion.button
+              type="button"
               onClick={handleAddToCart}
               disabled={outOfStock}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-body font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ backgroundColor: isHovered && !outOfStock ? '#1a5c2e' : '#1a5c2e15', color: isHovered && !outOfStock ? '#fff' : '#1a5c2e' }}
+              whileTap={outOfStock ? undefined : { scale: 0.88 }}
+              className="relative z-30 flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-body font-semibold transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{ backgroundColor: (isHovered || justAdded) && !outOfStock ? '#1a5c2e' : '#1a5c2e15', color: (isHovered || justAdded) && !outOfStock ? '#fff' : '#1a5c2e' }}
             >
-              <ShoppingCart className="w-3 h-3" />
-              {outOfStock ? 'Out of stock' : 'Add'}
-            </button>
+              {/* cart icon flips to a tick for a moment after adding */}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={justAdded ? 'added' : 'add'}
+                  initial={{ y: 8, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: -8, opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="flex items-center gap-1"
+                >
+                  {justAdded ? <Check className="w-3 h-3" /> : <ShoppingCart className="w-3 h-3" />}
+                  {outOfStock ? 'Out of stock' : justAdded ? 'Added' : 'Add'}
+                </motion.span>
+              </AnimatePresence>
+            </motion.button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </Link>
   );
 }

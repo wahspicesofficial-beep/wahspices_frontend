@@ -131,7 +131,7 @@ export default function Products() {
       <div className="bg-brand-green-dark text-white py-12">
         <div className="container-custom">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
-            <h1 className="text-3xl md:text-5xl font-heading font-bold mb-3">Our Products</h1>
+            <h1 data-split className="text-3xl md:text-5xl font-heading font-bold mb-3">Our Products</h1>
             <p className="text-green-300 font-body">Authentic masala varieties from the finest spice growing regions</p>
           </motion.div>
         </div>

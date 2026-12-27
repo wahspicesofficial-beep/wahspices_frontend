@@ -58,7 +58,7 @@ export default function Help() {
       <div className="bg-brand-green-dark text-white py-16 text-center">
         <div className="container-custom max-w-2xl">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <h1 className="text-4xl md:text-5xl font-heading font-bold mb-3">{fill(help.title)}</h1>
+            <h1 data-split key={fill(help.title)} className="text-4xl md:text-5xl font-heading font-bold mb-3">{fill(help.title)}</h1>
             <p className="text-green-300 mb-8">{fill(help.subtitle)}</p>
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -124,7 +124,7 @@ export default function Help() {
         {/* Contact CTA */}
         <div className="mt-12 text-center bg-brand-green-dark text-white rounded-3xl p-10">
           <div className="text-4xl mb-3">💬</div>
-          <h2 className="font-heading font-bold text-2xl mb-2">{fill(help.ctaTitle)}</h2>
+          <h2 data-split key={fill(help.ctaTitle)} className="font-heading font-bold text-2xl mb-2">{fill(help.ctaTitle)}</h2>
           <p className="text-green-300 mb-6">{fill(help.ctaText)}</p>
           <Link to={safeHref(help.ctaLink, '/contact')} className="bg-brand-orange hover:bg-brand-orange-light text-white px-8 py-3 rounded-xl font-semibold transition-colors">
             {fill(help.ctaButton)}

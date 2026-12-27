@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion, MotionConfig } from 'framer-motion';
 import { SkPageHeader, SkProductGrid, SkAdminPage } from '@/components/ui/Skeleton';
+import useScrollReveal from '@/animation/useScrollReveal';
 
 /* ── Public layout components ── */
 import Header from '@/components/layout/Header';
@@ -163,6 +164,10 @@ function ScrollToTop() {
 
 /* ── Public layout wrapper (header + footer) ── */
 function PublicLayout() {
+  // GSAP scroll animations for every public page: elements opt in with data-reveal / data-split / data-count
+  const mainRef = useRef(null);
+  const { pathname } = useLocation();
+  useScrollReveal(mainRef, pathname);
   return (
     <div className="flex flex-col min-h-screen">
       <RouteProgress />
@@ -171,7 +176,7 @@ function PublicLayout() {
       <CartDrawer />
       <ScrollToTopButton />
       <NotificationsProvider />
-      <main className="flex-1">
+      <main className="flex-1" ref={mainRef}>
         <PageTransition>
         <Suspense fallback={<PublicPageFallback />}>
         <Routes>
@@ -230,6 +235,8 @@ function PublicLayout() {
 
 export default function App() {
   return (
+    // reducedMotion="user": every framer-motion animation respects the OS "reduce motion" setting
+    <MotionConfig reducedMotion="user">
     <BrowserRouter>
       <Routes>
         {/* ── Admin routes (own layout, no public header/footer) ── */}
@@ -296,5 +303,6 @@ export default function App() {
         }}
       />
     </BrowserRouter>
+    </MotionConfig>
   );
 }

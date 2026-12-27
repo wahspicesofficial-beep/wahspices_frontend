@@ -128,6 +128,7 @@ export default defineConfig(({ mode }) => {
             'vendor-motion': ['framer-motion'],
             'vendor-ui': ['lucide-react', 'react-hot-toast'],
             'vendor-redux': ['@reduxjs/toolkit', 'react-redux'],
+            'vendor-gsap': ['gsap', 'gsap/ScrollTrigger', 'gsap/SplitText', '@gsap/react'],   // cached separately from app code
           },
         },
       },

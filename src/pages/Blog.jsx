@@ -113,7 +113,7 @@ function BlogDetailView({ slug }) {
             <ArrowLeft className="w-4 h-4" /> Back to Blog
           </Link>
           <div className="badge bg-white/20 text-white mb-4">{blog.category}</div>
-          <h1 className="text-3xl md:text-5xl font-heading font-bold mb-4 max-w-3xl">{blog.title}</h1>
+          <h1 data-split key={blog.title} className="text-3xl md:text-5xl font-heading font-bold mb-4 max-w-3xl">{blog.title}</h1>
           <div className="flex flex-wrap items-center gap-4 text-white/70 text-sm">
             {blog.author && <span>✍️ {blog.author}</span>}
             {blog.date && <span className="flex items-center gap-1"><Calendar className="w-4 h-4" /> {blog.date}</span>}
@@ -323,7 +323,7 @@ function BlogList() {
       <div className="bg-brand-green-dark text-white py-16 text-center">
         <div className="container-custom">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <h1 className="text-4xl md:text-6xl font-heading font-bold mb-3">
+            <h1 data-split className="text-4xl md:text-6xl font-heading font-bold mb-3">
               Recipes & <span className="text-brand-orange">Knowledge</span>
             </h1>
             <p className="text-green-300 text-lg">Authentic recipes and spice wisdom from across India</p>

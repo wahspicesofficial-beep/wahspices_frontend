@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingCart, Heart, User, Search, Menu, X, ChevronDown } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { toggleDrawer } from '@/store/slices/cartSlice';
@@ -178,11 +179,21 @@ export default function Header() {
 
               <button onClick={() => dispatch(toggleDrawer())} className="relative p-2.5 rounded-xl hover:bg-gray-100 transition-colors text-gray-600 hover:text-brand-green" aria-label="Cart">
                 <ShoppingCart className="w-5 h-5" />
-                {totalCartItems > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-brand-green text-white text-[10px] rounded-full flex items-center justify-center font-bold font-body">
-                    {totalCartItems > 9 ? '9+' : totalCartItems}
-                  </span>
-                )}
+                {/* count bounces every time it changes (framer-motion: keyed re-mount + spring) */}
+                <AnimatePresence>
+                  {totalCartItems > 0 && (
+                    <motion.span
+                      key={totalCartItems}
+                      initial={{ scale: 0.3, y: -6 }}
+                      animate={{ scale: 1, y: 0 }}
+                      exit={{ scale: 0, opacity: 0 }}
+                      transition={{ type: 'spring', stiffness: 600, damping: 15 }}
+                      className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-brand-green text-white text-[10px] rounded-full flex items-center justify-center font-bold font-body"
+                    >
+                      {totalCartItems > 9 ? '9+' : totalCartItems}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </button>
 
               {isAuthenticated && <NotificationBell />}

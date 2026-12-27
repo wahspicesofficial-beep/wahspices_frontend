@@ -34,7 +34,7 @@ export default function History() {
       <div className="bg-brand-green-dark text-white py-16 text-center">
         <div className="container-custom">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <h1 className="text-4xl md:text-6xl font-heading font-bold mb-3">Our History</h1>
+            <h1 data-split className="text-4xl md:text-6xl font-heading font-bold mb-3">Our History</h1>
             <p className="text-green-300 text-lg">A family's hard work, a dream's journey</p>
           </motion.div>
         </div>
@@ -90,7 +90,7 @@ export default function History() {
         >
           <div className="bg-brand-green-dark text-white rounded-3xl p-10">
             <div className="text-5xl mb-4">🚀</div>
-            <h2 className="text-3xl font-heading font-bold mb-3">The Journey Continues...</h2>
+            <h2 data-split className="text-3xl font-heading font-bold mb-3">The Journey Continues...</h2>
             <p className="text-green-300 max-w-xl mx-auto">
               Built on the foundation laid by our father and uncle, Yash Hingrajiya is now taking Wah Spices to new heights.
               Quality, trust, and authentic flavour — that is our identity, and it always will be!

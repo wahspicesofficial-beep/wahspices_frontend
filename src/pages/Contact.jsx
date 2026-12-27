@@ -66,7 +66,7 @@ export default function Contact() {
       <div className="bg-brand-green-dark text-white py-16 text-center">
         <div className="container-custom">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <h1 className="text-4xl md:text-6xl font-heading font-bold mb-3">{fill(c.title)}</h1>
+            <h1 data-split key={fill(c.title)} className="text-4xl md:text-6xl font-heading font-bold mb-3">{fill(c.title)}</h1>
             <p className="text-green-300 text-lg">{fill(c.subtitle)}</p>
           </motion.div>
         </div>

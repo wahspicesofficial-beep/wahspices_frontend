@@ -11,6 +11,7 @@ import { SkProductDetail } from '@/components/ui/Skeleton';
 import toast from 'react-hot-toast';
 import { defaultVariant, toCartItem, prettyCategory, isPurchasable } from '@/utils/product';
 import { slideFrom } from '@/utils/motion';
+import Tilt from '@/components/ui/Tilt';
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -102,8 +103,9 @@ export default function ProductDetail() {
       <div className="container-custom py-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-16">
           <motion.div initial={slideFrom(-1)} animate={{ opacity: 1, x: 0, y: 0 }} className="space-y-4">
-            <div
-              className={`relative rounded-3xl overflow-hidden flex items-center justify-center shadow-2xl ${product.image ? 'aspect-[4/5] w-full max-w-[512px] mx-auto' : 'aspect-square'}`}
+            <Tilt
+              max={7}
+              className={`rounded-3xl overflow-hidden flex items-center justify-center shadow-2xl ${product.image ? 'aspect-[4/5] w-full max-w-[512px] mx-auto' : 'aspect-square'}`}
               style={{ backgroundColor: product.image ? '#f5efe3' : (product.bgColor || '#1a5c2e') }}
             >
               {product.image ? (
@@ -124,7 +126,7 @@ export default function ProductDetail() {
               )}
               {discount > 0 && <div className="absolute top-4 left-4 bg-brand-red text-white text-sm font-bold px-3 py-1 rounded-full">{discount}% OFF</div>}
               {product.badge && <div className="absolute top-4 right-4 bg-brand-orange text-white text-sm font-bold px-3 py-1 rounded-full">{product.badge}</div>}
-            </div>
+            </Tilt>
 
             <div className="grid grid-cols-4 gap-3">
               {[{ icon: Leaf, label: 'Natural', color: 'text-green-500' }, { icon: Shield, label: 'FSSAI', color: 'text-blue-500' }, { icon: Check, label: 'Veg', color: 'text-green-600' }, { icon: '🇮🇳', label: 'Made in India', isEmoji: true }].map((item) => (
@@ -143,7 +145,7 @@ export default function ProductDetail() {
               {product.state && <span className="badge bg-orange-50 text-orange-700 text-xs"><MapPin className="w-3 h-3" /> {product.state}</span>}
             </div>
 
-            <h1 className="text-3xl md:text-4xl font-body font-black text-brand-green-dark leading-tight">{product.name}</h1>
+            <h1 data-split key={product.name} className="text-3xl md:text-4xl font-body font-black text-brand-green-dark leading-tight">{product.name}</h1>
 
             <div className="flex items-center gap-3">
               {reviewCount > 0 && (
@@ -325,7 +327,7 @@ export default function ProductDetail() {
 
         {relatedProducts.length > 0 && (
           <div>
-            <h2 className="section-title mb-6">Related Products</h2>
+            <h2 data-split className="section-title mb-6">Related Products</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
               {relatedProducts.map((p) => <ProductCard key={p.id} product={p} />)}
             </div>

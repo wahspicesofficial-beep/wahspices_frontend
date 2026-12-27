@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Star, Award, Leaf, Shield, Truck, ChevronRight } from 'lucide-react';
@@ -9,6 +9,8 @@ import { useHeroSlides, HeroBackdrop, HeroCaption, HeroArrows } from '@/componen
 import { fetchRecipesAndKnowledge } from '@/utils/blog';
 import { useSiteContent } from '@/content/useSiteContent';
 import { slideFrom } from '@/utils/motion';
+import HeroSpices from '@/components/three/HeroSpices';
+import { gsap, SplitText, useGSAP, MOTION_OK, countUp } from '@/animation/gsap';
 
 /* Hero background spice photo from Unsplash */
 const HERO_BG =
@@ -43,16 +45,44 @@ export default function Home() {
   const testimonials = featuredTestimonials
     .map((t) => ({ ...t, rating: Math.max(1, Math.min(5, Number(t.rating) || 5)), initial: t.initial || String(t.name || '?').charAt(0).toUpperCase() }));
 
+  // ── GSAP: hero intro + scroll parallax (gsap-react / gsap-scrolltrigger skills) ──
+  const heroRef = useRef(null);
+  const backdropRef = useRef(null);
+  const heroContentRef = useRef(null);
+  const titleRef = useRef(null);
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add(MOTION_OK, () => {
+      // "Wah Spices": letters rise out of a mask, one after another
+      const split = SplitText.create(titleRef.current, { type: 'chars', mask: 'chars', charsClass: 'split-char', aria: 'auto' });
+      gsap.from(split.chars, { yPercent: 115, rotate: 6, duration: 0.9, ease: 'power4.out', stagger: 0.045, delay: 0.25 });
+      // 25+ / 99.99% / 50K+ count up as the hero settles
+      gsap.utils.toArray(heroContentRef.current.querySelectorAll('[data-hero-count]'))
+        .forEach((el, i) => countUp(el, { immediate: true, delay: 0.7 + i * 0.12, duration: 1.8 }));
+      // photo drifts slower than the page (depth), copy lifts and fades as the hero scrolls away
+      gsap.to(backdropRef.current, {
+        yPercent: 18, scale: 1.08, ease: 'none',
+        scrollTrigger: { trigger: heroRef.current, start: 'top top', end: 'bottom top', scrub: true },
+      });
+      gsap.to(heroContentRef.current, {
+        y: -70, autoAlpha: 0.15, ease: 'none',
+        scrollTrigger: { trigger: heroRef.current, start: 'top top', end: 'bottom top', scrub: true },
+      });
+    });
+    return () => mm.revert();
+  }, { scope: heroRef });
+  // Section headings (data-split) / cards (data-reveal) are animated by the site-wide useScrollReveal on <main>.
+
   return (
     <div className="min-h-screen">
 
       {/* ══════════════════════════════════════════
           HERO — full-bleed spice photo bg, centered
       ══════════════════════════════════════════ */}
-      <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden" {...hero.swipe} {...hero.hover}>
+      <section ref={heroRef} className="relative min-h-[92vh] flex items-center justify-center overflow-hidden" {...hero.swipe} {...hero.hover}>
 
         {/* ── Full-bleed background spice photo ── */}
-        <div className="absolute inset-0">
+        <div className="absolute inset-0 will-change-transform" ref={backdropRef}>
           <HeroBackdrop hero={hero} />
           {/* Dark green brand overlay — blends the photo with brand color */}
           <div
@@ -66,10 +96,13 @@ export default function Home() {
           <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-brand-green-dark to-transparent" />
         </div>
 
+        {/* 3D floating spices (three.js) — capable devices only, loads after the page is idle */}
+        <HeroSpices />
+
         <HeroArrows hero={hero} />
 
         {/* ── Centered hero content ── */}
-        <div className="container-custom relative z-10 py-24 text-center">
+        <div ref={heroContentRef} className="container-custom relative z-10 py-24 text-center">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -90,16 +123,14 @@ export default function Home() {
             </motion.div>
 
             {/* Main heading */}
-            <motion.h1
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.25, duration: 0.75 }}
+            <h1
+              ref={titleRef}
               className="font-body font-black leading-tight mb-4"
               style={{ fontSize: 'clamp(3rem, 8vw, 5.5rem)' }}
             >
               <span className="text-brand-orange">Wah</span>{' '}
               <span className="text-white">Spices</span>
-            </motion.h1>
+            </h1>
 
             {/* Tagline */}
             <motion.p
@@ -129,9 +160,9 @@ export default function Home() {
               className="flex items-center justify-center gap-10 md:gap-16 mb-10"
             >
               {[
-                { num: '25+',  label: 'Masala Varieties' },
-                { num: '99.99%', label: 'Natural' },
-                { num: '50K+', label: 'Happy Families' },
+                { num: '25+',  label: 'Masala Varieties', count: 25, suffix: '+' },
+                { num: '99.99%', label: 'Natural', count: 99.99, suffix: '%', decimals: 2 },
+                { num: '50K+', label: 'Happy Families', count: 50, suffix: 'K+' },
               ].map((s, i) => (
                 <div key={s.label} className="relative text-center">
                   {i > 0 && (
@@ -139,7 +170,10 @@ export default function Home() {
                       |
                     </span>
                   )}
-                  <div className="text-3xl md:text-4xl font-body font-black text-brand-orange">
+                  <div
+                    className="text-3xl md:text-4xl font-body font-black text-brand-orange tabular-nums"
+                    data-hero-count={s.count} data-count={s.count} data-suffix={s.suffix} data-decimals={s.decimals || 0}
+                  >
                     {s.num}
                   </div>
                   <div className="text-xs text-green-300 font-body mt-1 tracking-wider uppercase">
@@ -244,7 +278,7 @@ export default function Home() {
             <span className="inline-flex items-center gap-1.5 bg-brand-green/10 text-brand-green text-sm font-body font-semibold px-4 py-1.5 rounded-full mb-3">
               🌿 Our Products
             </span>
-            <h2 className="text-3xl md:text-5xl font-body font-black text-gray-900 mt-2 mb-2">
+            <h2 data-split className="text-3xl md:text-5xl font-body font-black text-gray-900 mt-2 mb-2">
               25+ Authentic <span className="text-brand-green">Masala</span> Varieties
             </h2>
             <p className="text-gray-500 font-body text-base md:text-lg">
@@ -280,7 +314,7 @@ export default function Home() {
               <span className="inline-flex items-center gap-1.5 bg-brand-green/10 text-brand-green text-sm font-body font-semibold px-4 py-1.5 rounded-full mb-4">
                 🌿 About Wah Spices
               </span>
-              <h2 className="text-3xl md:text-4xl font-body font-black text-gray-900 mt-2 mb-4 leading-tight">
+              <h2 data-split className="text-3xl md:text-4xl font-body font-black text-gray-900 mt-2 mb-4 leading-tight">
                 The Promise of <br />
                 <span className="text-brand-red">Authentic</span> Taste
               </h2>
@@ -354,7 +388,7 @@ export default function Home() {
               <span className="inline-flex items-center gap-1.5 bg-orange-50 text-orange-700 text-sm font-body font-semibold px-4 py-1.5 rounded-full mb-3">
                 🍳 Recipes & Knowledge
               </span>
-              <h2 className="text-3xl md:text-4xl font-body font-black text-gray-900 mt-2">
+              <h2 data-split className="text-3xl md:text-4xl font-body font-black text-gray-900 mt-2">
                 Cook Like a <span className="text-brand-green">Chef</span>
               </h2>
               <p className="text-gray-500 font-body mt-1">Authentic Indian recipes using our premium masalas</p>
@@ -440,7 +474,7 @@ export default function Home() {
             <span className="inline-flex items-center gap-1 bg-white/10 text-green-300 text-sm font-body font-semibold px-4 py-1.5 rounded-full mb-3">
               ⭐ Customer Love
             </span>
-            <h2 className="text-3xl md:text-5xl font-body font-black text-white mt-2">
+            <h2 data-split className="text-3xl md:text-5xl font-body font-black text-white mt-2">
               What Our Customers Say
             </h2>
           </motion.div>
@@ -493,7 +527,7 @@ export default function Home() {
             viewport={{ once: true }}
             className="text-center"
           >
-            <h2 className="text-3xl md:text-4xl font-body font-black text-white mb-2">
+            <h2 data-split className="text-3xl md:text-4xl font-body font-black text-white mb-2">
               Get Exclusive Recipes & Offers!
             </h2>
             <p className="text-white/80 font-body mb-8 text-base">
