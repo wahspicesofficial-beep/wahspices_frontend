@@ -66,7 +66,7 @@ function Shipments() {
       <Card>
         <div className="space-y-3 p-3">
           <Toolbar>
-            <SearchInput value={search} onChange={setSearch} placeholder="Search AWB or order #…" className="max-w-xs" />
+            <SearchInput debounce={0} value={search} onChange={setSearch} placeholder="Search AWB or order #…" className="max-w-xs" />
             <Segmented value={filter} onChange={setFilter} options={[
               { value: 'active', label: 'Active' }, { value: 'delivered', label: 'Delivered' }, { value: 'rto', label: 'RTO' },
               { value: 'issues', label: 'Issues' }, { value: 'cancelled', label: 'Cancelled' }, { value: 'all', label: 'All' },

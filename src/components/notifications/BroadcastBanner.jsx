@@ -60,7 +60,7 @@ export default function BroadcastBanner({ item, onClose, onAction }) {
 
         {item.imageUrl && (
           <div className="bg-brand-cream">
-            <img src={imageSrc(item.imageUrl)} alt="" className="block max-h-72 w-full object-cover" />
+            <img loading="lazy" decoding="async" src={imageSrc(item.imageUrl)} alt="" className="block max-h-72 w-full object-cover" />
           </div>
         )}
 

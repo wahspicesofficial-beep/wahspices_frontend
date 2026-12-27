@@ -77,7 +77,7 @@ export default function AdminWebsiteUsers() {
       <Card>
         <div className="space-y-3 p-3">
           <Toolbar>
-            <SearchInput value={search} onChange={setSearch} placeholder="Search name, email or phone…" className="max-w-sm" />
+            <SearchInput debounce={0} value={search} onChange={setSearch} placeholder="Search name, email or phone…" className="max-w-sm" />
             <select className="input-field h-9 w-auto" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort">
               {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
             </select>

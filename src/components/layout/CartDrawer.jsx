@@ -63,8 +63,8 @@ export default function CartDrawer() {
                   style={{ backgroundColor: item.bgColor || '#1a5c2e' }}
                 >
                   {item.image
-                    ? <img src={item.image} alt={item.name} className="w-full h-full object-cover rounded-xl" />
-                    : <img src="/wah_logo.jpg" alt="Wah Spices" className="w-12 h-10 object-contain rounded" />
+                    ? <img loading="lazy" decoding="async" src={item.image} alt={item.name} className="w-full h-full object-cover rounded-xl" />
+                    : <img loading="lazy" decoding="async" src="/wah_logo.jpg" width="860" height="512" alt="Wah Spices" className="w-12 h-10 object-contain rounded" />
                   }
                 </div>
 

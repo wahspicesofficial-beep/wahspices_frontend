@@ -225,7 +225,7 @@ export default function AdminCRM() {
           <Card
             title="Customer Master"
             className="xl:col-span-2"
-            actions={<SearchInput value={search} onChange={(v) => { setSearch(v); setPage(1); }} placeholder="Search…" className="!h-8 w-48 !min-w-0 !flex-none [&>input]:!h-8" />}
+            actions={<SearchInput debounce={0} value={search} onChange={(v) => { setSearch(v); setPage(1); }} placeholder="Search…" className="!h-8 w-48 !min-w-0 !flex-none [&>input]:!h-8" />}
           >
             <div className="p-3">
               {loading && customers.length === 0 ? (

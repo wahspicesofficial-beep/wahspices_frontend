@@ -115,7 +115,7 @@ export default function AdminOrders() {
       <Card>
         <div className="space-y-3 p-3">
           <Toolbar>
-            <SearchInput value={search} onChange={setSearch} placeholder="Search order #, customer name or phone…" className="max-w-sm" />
+            <SearchInput debounce={0} value={search} onChange={setSearch} placeholder="Search order #, customer name or phone…" className="max-w-sm" />
             <div className="overflow-x-auto">
               <Segmented options={statusChips} value={statusFilter} onChange={setStatus} />
             </div>

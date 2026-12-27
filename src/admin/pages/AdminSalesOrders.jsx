@@ -604,7 +604,7 @@ export default function AdminSalesOrders() {
         <Card>
           <div className="space-y-3 p-3">
             <Toolbar>
-              <SearchInput value={search} onChange={setSearch} placeholder="Search orders..." className="max-w-xs" />
+              <SearchInput debounce={0} value={search} onChange={setSearch} placeholder="Search orders..." className="max-w-xs" />
               <select className="input-field !w-40" value={clientFilter} onChange={e => setClientFilter(e.target.value)}>
                 <option value="">All Clients</option>
                 {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -699,7 +699,7 @@ export default function AdminSalesOrders() {
         <Card>
           <div className="space-y-3 p-3">
             <Toolbar>
-              <SearchInput value={search} onChange={setSearch} placeholder="Search clients..." className="max-w-xs" />
+              <SearchInput debounce={0} value={search} onChange={setSearch} placeholder="Search clients..." className="max-w-xs" />
               {(scope?.areas?.length || 0) > 1 && (
                 <select className="input-field !w-auto" value={areaFilter} onChange={e => setAreaFilter(e.target.value)}>
                   <option value="">All areas</option>

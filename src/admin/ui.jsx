@@ -1,7 +1,7 @@
 // Admin UI kit — modelled on the Axion Options client components
 // (Card, Stat, Badge, Button, Tabs, Segmented, data grid + pagination), in WAH colours.
 // Styles come from Tailwind utilities + the scoped tokens in admin.css.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Inbox, Loader2, Search, X } from 'lucide-react';
 
 export const cn = (...parts) => parts.filter(Boolean).join(' ');
@@ -190,20 +190,57 @@ export function Segmented({ options, value, onChange, size = 'md', className }) 
   );
 }
 
-/* ── Search box used in table toolbars ── */
-export function SearchInput({ value, onChange, placeholder = 'Search…', className }) {
+/* ── Debounce hook: the value settles `delay` ms after the last change ── */
+export function useDebouncedValue(value, delay = 300) {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(value), delay);
+    return () => clearTimeout(t);
+  }, [value, delay]);
+  return settled;
+}
+
+/* ── Search box used in table toolbars ──
+   Debounced: typing updates the box instantly, but onChange fires once the user pauses (default 250 ms), so a
+   list isn't re-filtered / re-fetched on every key. Clear (×), Enter and Escape apply immediately.
+   Pages that already debounce their own fetch pass debounce={0}. */
+export function SearchInput({ value, onChange, placeholder = 'Search…', className, debounce = 250 }) {
+  const [text, setText] = useState(value ?? '');
+  const sent = useRef(value ?? '');
+
+  // parent changed the value (reset filters, tab switch) → show it
+  useEffect(() => {
+    if ((value ?? '') !== sent.current) { sent.current = value ?? ''; setText(value ?? ''); }
+  }, [value]);
+
+  // emit after the pause
+  useEffect(() => {
+    if (text === sent.current) return undefined;
+    if (!debounce) { sent.current = text; onChange(text); return undefined; }
+    const t = setTimeout(() => { sent.current = text; onChange(text); }, debounce);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text, debounce]);
+
+  const flush = (v) => { setText(v); sent.current = v; onChange(v); };
+
   return (
     <div className={cn('relative min-w-[200px] flex-1', className)}>
       <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[color:var(--text-muted)]" />
       <input
         type="search"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') flush(text);
+          else if (e.key === 'Escape' && text) { e.preventDefault(); flush(''); }
+        }}
         placeholder={placeholder}
+        aria-label={placeholder}
         className="h-9 w-full rounded-[6px] border border-[color:var(--border)] bg-[color:var(--surface-elevated)] pl-8 pr-8 text-[13px]"
       />
-      {value && (
-        <button type="button" onClick={() => onChange('')} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 text-[color:var(--text-muted)] hover:text-[color:var(--text-primary)]">
+      {text && (
+        <button type="button" onClick={() => flush('')} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 text-[color:var(--text-muted)] hover:text-[color:var(--text-primary)]">
           <X className="size-3.5" />
         </button>
       )}

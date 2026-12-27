@@ -7,6 +7,7 @@ import { fetchCategories } from '@/store/slices/productSlice';
 import { useSiteContent, isInternal } from '@/content/useSiteContent';
 import { safeHref } from '@/utils/safeUrl';
 import NotificationBell from '@/components/notifications/NotificationBell';
+import SearchSuggestions from '@/components/layout/SearchSuggestions';
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -117,7 +118,7 @@ export default function Header() {
         <div className="container-custom">
           <div className="flex items-center justify-between h-16 md:h-20">
             <Link to="/" className="flex items-center flex-shrink-0">
-              <img src="/wah_logo.png" alt="Wah Spices" className="h-12 md:h-16 w-auto object-contain" />
+              <img loading="eager" decoding="async" fetchPriority="high" src="/wah_logo.png" width="800" height="452" alt="Wah Spices" className="h-12 md:h-16 w-auto object-contain" />
             </Link>
 
             <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
@@ -238,7 +239,8 @@ export default function Header() {
               <div className="relative flex-1">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <input
-                  type="text"
+                  type="search"
+                  aria-label="Search products"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={header.searchPlaceholder}
@@ -248,6 +250,7 @@ export default function Header() {
               </div>
               <button type="submit" className="btn-primary px-5">Search</button>
             </form>
+            <SearchSuggestions query={searchQuery} onPick={() => { setSearchOpen(false); setSearchQuery(''); }} />
             <div className="mt-4">
               <p className="text-xs text-gray-400 font-body mb-2 uppercase tracking-wider">Popular searches</p>
               <div className="flex flex-wrap gap-2">

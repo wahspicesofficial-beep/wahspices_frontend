@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { SkAdminPage } from '@/components/ui/Skeleton';
 import { Link, NavLink, useLocation, useNavigate, Outlet, Navigate } from 'react-router-dom';
 import {
   LayoutDashboard, Package, ShoppingBag, Users, FileText, Settings, LogOut, X, PanelLeft,
@@ -218,7 +219,7 @@ export default function AdminLayout() {
             className="flex size-7 items-center justify-center rounded-[6px] text-[color:var(--text-muted)] hover:bg-[color:var(--surface-hover)] hover:text-[color:var(--text-primary)]">
             <PanelLeft className="size-4" />
           </button>
-          <img src="/icon-192.png" alt="" className="size-7 rounded-[5px] lg:hidden" />
+          <img loading="eager" decoding="async" src="/icon-192.png" width="192" height="192" alt="" className="size-7 rounded-[5px] lg:hidden" />
           <h1 className="truncate text-[14px] font-bold">{title}</h1>
 
           <div className="ml-auto flex items-center gap-1">
@@ -244,7 +245,7 @@ export default function AdminLayout() {
 
         <main className="min-h-0 flex-1 overflow-y-auto">
           <div className="w-full p-3 md:p-4">
-            {allowed ? <Outlet /> : <NoAccess title={title} home={firstAllowed} />}
+            {allowed ? <Suspense fallback={<div aria-busy="true" aria-label="Loading"><SkAdminPage /></div>}><Outlet /></Suspense> : <NoAccess title={title} home={firstAllowed} />}
           </div>
         </main>
       </div>
@@ -275,7 +276,7 @@ function SidebarBody({ collapsed, groups, admin, onLogout }) {
       <div className={`shrink-0 px-4 pb-2 pt-4 ${collapsed ? 'flex justify-center px-0 pt-3' : ''}`}>
         <Link to="/admin" title={collapsed ? 'WAH! Spices Admin — Dashboard' : undefined}
           className={`flex min-w-0 items-center rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(26,92,46,0.4)] ${collapsed ? 'size-9 justify-center' : '-mx-1 gap-2.5 px-1 py-0.5'}`}>
-          <img src="/icon-192.png" alt="WAH! Spices" className={`shrink-0 rounded-[6px] object-contain ${collapsed ? 'size-8' : 'size-9'}`} />
+          <img loading="eager" decoding="async" src="/icon-192.png" width="192" height="192" alt="WAH! Spices" className={`shrink-0 rounded-[6px] object-contain ${collapsed ? 'size-8' : 'size-9'}`} />
           {!collapsed && (
             <div className="leading-none">
               <div className="text-[15px] font-bold tracking-wide text-[color:var(--text-primary)]">WAH! Spices</div>

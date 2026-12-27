@@ -64,7 +64,7 @@ function ImageField({ label, value, savedValues, onChange, hint, busy, setBusy }
       <span className="mb-1 block text-[12px] font-bold text-[color:var(--text-secondary)]">{label}</span>
       {value ? (
         <div className="relative overflow-hidden rounded-[8px] border border-[color:var(--border)] bg-[color:var(--surface-secondary)]">
-          <img src={regionImage(value)} alt="" className="h-36 w-full object-cover" />
+          <img loading="lazy" decoding="async" src={regionImage(value)} alt="" className="h-36 w-full object-cover" />
           <div className="absolute right-2 top-2 flex gap-1">
             <button type="button" onClick={() => fileRef.current?.click()} className="rounded-full bg-black/60 px-2 py-1 text-[11px] font-bold text-white hover:bg-black/75">Replace</button>
             <button type="button" onClick={remove} aria-label={`Remove ${label}`} className="rounded-full bg-[color:var(--danger)] p-1 text-white hover:brightness-110"><X className="size-3.5" /></button>
@@ -142,7 +142,7 @@ function ProductPicker({ options, value, onChange }) {
             return (
               <li key={slug} className="flex items-center gap-2 rounded-[6px] border border-[color:var(--border)] bg-[color:var(--surface-elevated)] px-2 py-1.5">
                 <span className="w-5 text-right text-[11px] tabular-nums text-[color:var(--text-muted)]">{i + 1}</span>
-                {p?.imageUrl ? <img src={getThumbUrl(p.imageUrl)} alt="" className="size-7 rounded object-cover" /> : <span className="size-7 rounded bg-[color:var(--surface-hover)]" />}
+                {p?.imageUrl ? <img loading="lazy" decoding="async" src={getThumbUrl(p.imageUrl)} alt="" className="size-7 rounded object-cover" /> : <span className="size-7 rounded bg-[color:var(--surface-hover)]" />}
                 <span className="min-w-0 flex-1 truncate text-[13px]">{p ? p.name : <span className="text-[color:var(--danger)]">{slug} (not found)</span>}{p?.isDraft && <Badge tone="warning" className="ml-1">Draft</Badge>}</span>
                 <IconButton label="Move up" onClick={() => onChange(move(value, i, -1))} disabled={i === 0}><ArrowUp className="size-3.5" /></IconButton>
                 <IconButton label="Move down" onClick={() => onChange(move(value, i, 1))} disabled={i === value.length - 1}><ArrowDown className="size-3.5" /></IconButton>
@@ -161,7 +161,7 @@ function ProductPicker({ options, value, onChange }) {
           {results.map((p) => (
             <button key={p.slug} type="button" onClick={() => onChange([...value, p.slug])} disabled={value.length >= 40}
               className="flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left text-[13px] hover:bg-[color:var(--surface-hover)] disabled:opacity-50">
-              {p.imageUrl ? <img src={getThumbUrl(p.imageUrl)} alt="" className="size-7 rounded object-cover" /> : <span className="size-7 rounded bg-[color:var(--surface-hover)]" />}
+              {p.imageUrl ? <img loading="lazy" decoding="async" src={getThumbUrl(p.imageUrl)} alt="" className="size-7 rounded object-cover" /> : <span className="size-7 rounded bg-[color:var(--surface-hover)]" />}
               <span className="min-w-0 flex-1 truncate">{p.name}</span>
               <Plus className="size-3.5 text-[color:var(--primary)]" />
             </button>

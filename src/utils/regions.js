@@ -1,7 +1,7 @@
 // Regional Flavours: API helpers + small formatting utilities shared by the home carousel,
 // the /regions pages and the admin editor.
 import api from '@/services/api';
-import { getImageUrl } from '@/utils/product';
+import { getImageUrl, toWebp } from '@/utils/product';
 
 /** Published regions (summary). home=true → only "show on home" ones. */
 export async function fetchRegions({ home } = {}) {
@@ -25,7 +25,7 @@ export const regionImage = (url) => getImageUrl(url) || null;
 /** The ~800px thumbnail shipped next to seeded photos (…-sm.jpg); other images are used as they are. */
 export function regionThumb(url) {
   if (!url) return null;
-  if (/^\/images\/(regions|hero)\/[\w/.-]+\.jpg$/i.test(url) && !/-sm\.jpg$/i.test(url)) return url.replace(/\.jpg$/i, '-sm.jpg');
+  if (/^\/images\/(regions|hero)\/[\w/.-]+\.jpg$/i.test(url) && !/-sm\.jpg$/i.test(url)) return toWebp(url.replace(/\.jpg$/i, '-sm.jpg'));
   return regionImage(url);
 }
 

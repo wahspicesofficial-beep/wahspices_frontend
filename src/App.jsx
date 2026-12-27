@@ -1,6 +1,8 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
+import { motion, useReducedMotion } from 'framer-motion';
+import { SkPageHeader, SkProductGrid, SkAdminPage } from '@/components/ui/Skeleton';
 
 /* ── Public layout components ── */
 import Header from '@/components/layout/Header';
@@ -10,117 +12,140 @@ import ScrollToTopButton from '@/components/ui/ScrollToTopButton';
 import SiteContentGate from '@/components/layout/SiteContentGate';
 import NotificationsProvider from '@/components/notifications/NotificationsProvider';
 
-/* ── Public pages ── */
+/* ── Pages are split per route: a visitor downloads only the page they open (and never the admin).
+   Home stays in the main bundle so the landing page paints without an extra round trip. ── */
 import Home from '@/pages/Home';
-import Products from '@/pages/Products';
-import ProductDetail from '@/pages/ProductDetail';
-import Cart from '@/pages/Cart';
-import Wishlist from '@/pages/Wishlist';
-import Checkout from '@/pages/Checkout';
-import Login from '@/pages/Login';
-import OtpPage from '@/pages/OtpPage';
-import ResetPassword from '@/pages/ResetPassword';
-import Profile from '@/pages/Profile';
-import About from '@/pages/About';
-import Blog from '@/pages/Blog';
-import Contact from '@/pages/Contact';
-import Feedback from '@/pages/Feedback';
-import History from '@/pages/History';
-import Help from '@/pages/Help';
-import TrackOrder from '@/pages/TrackOrder';
-import Unsubscribe from '@/pages/Unsubscribe';
-// Regions (India map + state stories) is split out so the map data isn't in the main bundle
-const Regions = lazy(() => import('@/pages/Regions'));
-const regionsFallback = <div className="min-h-[70vh] bg-brand-cream" aria-busy="true" />;
-import {
-  ShippingPolicy, ReturnPolicy, PrivacyPolicy, QualityPolicy, TermsConditions,
-} from '@/pages/PolicyPages';
+// lazyWithRetry: after a deploy, old chunk names 404 → reload once to pick up the new build instead of a blank page
+const CHUNK_RELOAD_KEY = 'wah-chunk-reload';
+const lazyWithRetry = (load) => lazy(() => load().then((m) => {
+  try { sessionStorage.removeItem(CHUNK_RELOAD_KEY); } catch { /* storage blocked */ }
+  return m;
+}).catch((err) => {
+  const key = CHUNK_RELOAD_KEY;
+  let reloaded = false;
+  try { reloaded = sessionStorage.getItem(key) === '1'; } catch { /* storage blocked */ }
+  if (!reloaded) {
+    try { sessionStorage.setItem(key, '1'); } catch { /* storage blocked */ }
+    window.location.reload();
+    return new Promise(() => {});
+  }
+  throw err;
+}));
 
+/* ── Public pages ── */
+const Products = lazyWithRetry(() => import('@/pages/Products'));
+const ProductDetail = lazyWithRetry(() => import('@/pages/ProductDetail'));
+const Cart = lazyWithRetry(() => import('@/pages/Cart'));
+const Wishlist = lazyWithRetry(() => import('@/pages/Wishlist'));
+const Checkout = lazyWithRetry(() => import('@/pages/Checkout'));
+const Login = lazyWithRetry(() => import('@/pages/Login'));
+const OtpPage = lazyWithRetry(() => import('@/pages/OtpPage'));
+const ResetPassword = lazyWithRetry(() => import('@/pages/ResetPassword'));
+const Profile = lazyWithRetry(() => import('@/pages/Profile'));
+const About = lazyWithRetry(() => import('@/pages/About'));
+const Blog = lazyWithRetry(() => import('@/pages/Blog'));
+const Contact = lazyWithRetry(() => import('@/pages/Contact'));
+const Feedback = lazyWithRetry(() => import('@/pages/Feedback'));
+const History = lazyWithRetry(() => import('@/pages/History'));
+const Help = lazyWithRetry(() => import('@/pages/Help'));
+const TrackOrder = lazyWithRetry(() => import('@/pages/TrackOrder'));
+const Unsubscribe = lazyWithRetry(() => import('@/pages/Unsubscribe'));
+const ShippingPolicy = lazyWithRetry(() => import('@/pages/PolicyPages').then((m) => ({ default: m.ShippingPolicy })));
+const ReturnPolicy = lazyWithRetry(() => import('@/pages/PolicyPages').then((m) => ({ default: m.ReturnPolicy })));
+const PrivacyPolicy = lazyWithRetry(() => import('@/pages/PolicyPages').then((m) => ({ default: m.PrivacyPolicy })));
+const QualityPolicy = lazyWithRetry(() => import('@/pages/PolicyPages').then((m) => ({ default: m.QualityPolicy })));
+const TermsConditions = lazyWithRetry(() => import('@/pages/PolicyPages').then((m) => ({ default: m.TermsConditions })));
 /* ── Admin ── */
-import AdminLogin         from '@/admin/pages/AdminLogin';
-import AdminLayout        from '@/admin/components/AdminLayout';
-import AdminDashboard     from '@/admin/pages/AdminDashboard';
-import AdminProducts      from '@/admin/pages/AdminProducts';
-import AdminCategories    from '@/admin/pages/AdminCategories';
-import AdminOrders        from '@/admin/pages/AdminOrders';
-import AdminCustomers     from '@/admin/pages/AdminCustomers';
-import AdminBlog          from '@/admin/pages/AdminBlog';
-import AdminRecipes       from '@/admin/pages/AdminRecipes';
-import AdminAnalytics     from '@/admin/pages/AdminAnalytics';
-import AdminSettings      from '@/admin/pages/AdminSettings';
-import AdminInventory     from '@/admin/pages/AdminInventory';
-import AdminPacking       from '@/admin/pages/AdminPacking';
-import AdminProduction    from '@/admin/pages/AdminProduction';
-import AdminPurchase      from '@/admin/pages/AdminPurchase';
-import AdminBarcode       from '@/admin/pages/AdminBarcode';
-import AdminBilling       from '@/admin/pages/AdminBilling';
-import AdminGST           from '@/admin/pages/AdminGST';
+const AdminLogin = lazyWithRetry(() => import('@/admin/pages/AdminLogin'));
+const AdminLayout = lazyWithRetry(() => import('@/admin/components/AdminLayout'));
+const AdminDashboard = lazyWithRetry(() => import('@/admin/pages/AdminDashboard'));
+const AdminProducts = lazyWithRetry(() => import('@/admin/pages/AdminProducts'));
+const AdminCategories = lazyWithRetry(() => import('@/admin/pages/AdminCategories'));
+const AdminOrders = lazyWithRetry(() => import('@/admin/pages/AdminOrders'));
+const AdminCustomers = lazyWithRetry(() => import('@/admin/pages/AdminCustomers'));
+const AdminBlog = lazyWithRetry(() => import('@/admin/pages/AdminBlog'));
+const AdminRecipes = lazyWithRetry(() => import('@/admin/pages/AdminRecipes'));
+const AdminAnalytics = lazyWithRetry(() => import('@/admin/pages/AdminAnalytics'));
+const AdminSettings = lazyWithRetry(() => import('@/admin/pages/AdminSettings'));
+const AdminInventory = lazyWithRetry(() => import('@/admin/pages/AdminInventory'));
+const AdminPacking = lazyWithRetry(() => import('@/admin/pages/AdminPacking'));
+const AdminProduction = lazyWithRetry(() => import('@/admin/pages/AdminProduction'));
+const AdminPurchase = lazyWithRetry(() => import('@/admin/pages/AdminPurchase'));
+const AdminBarcode = lazyWithRetry(() => import('@/admin/pages/AdminBarcode'));
+const AdminBilling = lazyWithRetry(() => import('@/admin/pages/AdminBilling'));
+const AdminGST = lazyWithRetry(() => import('@/admin/pages/AdminGST'));
 // AdminCRM replaced by AdminCustomers (proper redesign)
-import AdminExpense       from '@/admin/pages/AdminExpense';
-import AdminCompany       from '@/admin/pages/AdminCompany';
-import AdminStaff         from '@/admin/pages/AdminStaff';
-import AdminAttendance    from '@/admin/pages/AdminAttendance';
-import AdminLeave         from '@/admin/pages/AdminLeave';
-import AdminPayroll       from '@/admin/pages/AdminPayroll';
-import AdminReports       from '@/admin/pages/AdminReports';
-import AdminAccessControl from '@/admin/pages/AdminAccessControl';
-import AdminSalesOrders  from '@/admin/pages/AdminSalesOrders';
-import AdminCRM          from '@/admin/pages/AdminCRM';
-import AdminReturns       from '@/admin/pages/AdminReturns';
-import AdminPayments      from '@/admin/pages/AdminPayments';
-import AdminWebsiteUsers  from '@/admin/pages/AdminWebsiteUsers';
-import AdminReviews       from '@/admin/pages/AdminReviews';
-import AdminWebsiteContent from '@/admin/pages/AdminWebsiteContent';
-import AdminRegions       from '@/admin/pages/AdminRegions';
-import AdminShipping      from '@/admin/pages/AdminShipping';
-import AdminFeedback      from '@/admin/pages/AdminFeedback';
-import AdminMessages      from '@/admin/pages/AdminMessages';
-import AdminCampaigns     from '@/admin/pages/AdminCampaigns';
-import AdminWhatsApp      from '@/admin/pages/AdminWhatsApp';
-import AdminBroadcasts    from '@/admin/pages/AdminBroadcasts';
+const AdminExpense = lazyWithRetry(() => import('@/admin/pages/AdminExpense'));
+const AdminCompany = lazyWithRetry(() => import('@/admin/pages/AdminCompany'));
+const AdminStaff = lazyWithRetry(() => import('@/admin/pages/AdminStaff'));
+const AdminAttendance = lazyWithRetry(() => import('@/admin/pages/AdminAttendance'));
+const AdminLeave = lazyWithRetry(() => import('@/admin/pages/AdminLeave'));
+const AdminPayroll = lazyWithRetry(() => import('@/admin/pages/AdminPayroll'));
+const AdminReports = lazyWithRetry(() => import('@/admin/pages/AdminReports'));
+const AdminAccessControl = lazyWithRetry(() => import('@/admin/pages/AdminAccessControl'));
+const AdminSalesOrders = lazyWithRetry(() => import('@/admin/pages/AdminSalesOrders'));
+const AdminCRM = lazyWithRetry(() => import('@/admin/pages/AdminCRM'));
+const AdminReturns = lazyWithRetry(() => import('@/admin/pages/AdminReturns'));
+const AdminPayments = lazyWithRetry(() => import('@/admin/pages/AdminPayments'));
+const AdminWebsiteUsers = lazyWithRetry(() => import('@/admin/pages/AdminWebsiteUsers'));
+const AdminReviews = lazyWithRetry(() => import('@/admin/pages/AdminReviews'));
+const AdminWebsiteContent = lazyWithRetry(() => import('@/admin/pages/AdminWebsiteContent'));
+const AdminRegions = lazyWithRetry(() => import('@/admin/pages/AdminRegions'));
+const AdminShipping = lazyWithRetry(() => import('@/admin/pages/AdminShipping'));
+const AdminFeedback = lazyWithRetry(() => import('@/admin/pages/AdminFeedback'));
+const AdminMessages = lazyWithRetry(() => import('@/admin/pages/AdminMessages'));
+const AdminCampaigns = lazyWithRetry(() => import('@/admin/pages/AdminCampaigns'));
+const AdminWhatsApp = lazyWithRetry(() => import('@/admin/pages/AdminWhatsApp'));
+const AdminBroadcasts = lazyWithRetry(() => import('@/admin/pages/AdminBroadcasts'));
 
-/* ── Page loader on every route change ── */
-function PageLoader() {
+/* ── Route progress: thin top bar on navigation (replaces the old 500 ms full-screen overlay that hid every page) ── */
+function RouteProgress() {
   const { pathname, state } = useLocation();
-  const [visible, setVisible] = useState(false);
+  const [run, setRun] = useState(0);
+  const first = useRef(true);
   const inPage = !!state?.keepScroll;   // in-page switch (e.g. clicking a state on the regions map)
 
   useEffect(() => {
-    if (inPage) return undefined;
-    setVisible(true);
-    const timer = setTimeout(() => setVisible(false), 500);
-    return () => clearTimeout(timer);
+    if (first.current) { first.current = false; return; }   // first load: index.html has its own splash
+    if (!inPage) setRun((n) => n + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
-  if (!visible) return null;
+  if (!run) return null;
+  return <div key={run} className="route-progress" aria-hidden />;
+}
 
+/* ── Suspense fallbacks: same footprint as the page that is coming, so nothing jumps when it arrives ── */
+function PublicPageFallback() {
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 9999,
-        background: '#fff9f0',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '20px',
-      }}
-    >
-      <div
-        style={{
-          width: 48,
-          height: 48,
-          border: '4px solid #f5e8d0',
-          borderTopColor: '#1a5c2e',
-          borderRadius: '50%',
-          animation: 'loaderSpin 0.8s linear infinite',
-        }}
-      />
-      <style>{`@keyframes loaderSpin { to { transform: rotate(360deg); } }`}</style>
+    <div className="min-h-[70vh] bg-brand-cream" aria-busy="true" aria-label="Loading page">
+      <div className="max-w-6xl mx-auto px-4 py-10 space-y-6">
+        <SkPageHeader />
+        <SkProductGrid count={8} />
+      </div>
     </div>
+  );
+}
+
+function AdminPageFallback() {
+  return <div aria-busy="true" aria-label="Loading"><SkAdminPage /></div>;
+}
+
+/* ── Soft page transition: content fades/slides in on a new section (no exit animation → navigation never waits) ── */
+function PageTransition({ children }) {
+  const { pathname } = useLocation();
+  const reduce = useReducedMotion();
+  // key by first path segment: /blog → /blog/:slug or /regions/:slug stay mounted (they switch in place)
+  const section = pathname.split('/')[1] || 'home';
+  return (
+    <motion.div
+      key={section}
+      initial={reduce ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
   );
 }
 
@@ -139,13 +164,15 @@ function ScrollToTop() {
 function PublicLayout() {
   return (
     <div className="flex flex-col min-h-screen">
-      <PageLoader />
+      <RouteProgress />
       <ScrollToTop />
       <Header />
       <CartDrawer />
       <ScrollToTopButton />
       <NotificationsProvider />
       <main className="flex-1">
+        <PageTransition>
+        <Suspense fallback={<PublicPageFallback />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/products" element={<Products />} />
@@ -169,8 +196,8 @@ function PublicLayout() {
           <Route path="/help" element={<Help />} />
           <Route path="/track-order" element={<TrackOrder />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
-          <Route path="/regions" element={<Suspense fallback={regionsFallback}><Regions /></Suspense>} />
-          <Route path="/regions/:slug" element={<Suspense fallback={regionsFallback}><Regions /></Suspense>} />
+          <Route path="/regions" element={<Regions />} />
+          <Route path="/regions/:slug" element={<Regions />} />
           <Route path="/shipping-policy" element={<ShippingPolicy />} />
           <Route path="/return-policy" element={<ReturnPolicy />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
@@ -192,6 +219,8 @@ function PublicLayout() {
             }
           />
         </Routes>
+        </Suspense>
+        </PageTransition>
       </main>
       <Footer />
     </div>
@@ -203,8 +232,8 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         {/* ── Admin routes (own layout, no public header/footer) ── */}
-        <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin" element={<AdminLayout />}>
+        <Route path="/admin/login" element={<Suspense fallback={<div className="min-h-screen bg-[#f7f4ee]" aria-busy="true" />}><AdminLogin /></Suspense>} />
+        <Route path="/admin" element={<Suspense fallback={<div className="min-h-screen bg-[#f7f4ee] p-6" aria-busy="true"><AdminPageFallback /></div>}><AdminLayout /></Suspense>}>
           <Route index            element={<AdminDashboard />} />
           {/* Sales & Billing */}
           <Route path="orders"         element={<AdminOrders />} />

@@ -79,7 +79,7 @@ function MediaUploader({ label, accept, value, savedValue, onChange, uploading, 
           {isVideo ? (
             <video src={value} controls className="max-h-40 w-full object-contain" />
           ) : (
-            <img src={value} alt="" className="max-h-36 w-full object-cover" />
+            <img loading="lazy" decoding="async" src={value} alt="" className="max-h-36 w-full object-cover" />
           )}
           <button type="button" onClick={handleRemove} aria-label={`Remove ${label.toLowerCase()}`}
             className="absolute right-2 top-2 rounded-full bg-[color:var(--danger)] p-1 text-white hover:brightness-110">
@@ -410,7 +410,7 @@ export default function AdminBlog() {
         <AdminModal onClose={() => setPreview(null)}>
           <DialogPanel title="Post preview" onClose={() => setPreview(null)} width="max-w-lg">
             <Badge tone={CAT_TONE[preview.category] || 'neutral'} className="mb-3">{preview.category}</Badge>
-            {preview.imageUrl && <img src={preview.imageUrl} alt="" className="mb-3 h-40 w-full rounded-[8px] object-cover" />}
+            {preview.imageUrl && <img loading="lazy" decoding="async" src={preview.imageUrl} alt="" className="mb-3 h-40 w-full rounded-[8px] object-cover" />}
             {preview.videoUrl && <video src={preview.videoUrl} controls className="mb-3 max-h-48 w-full rounded-[8px]" />}
             <h2 className="mb-2 text-[18px] font-bold text-[color:var(--text-primary)]">{preview.title}</h2>
             <p className="mb-3 text-[13px] leading-relaxed text-[color:var(--text-secondary)]">{preview.excerpt}</p>

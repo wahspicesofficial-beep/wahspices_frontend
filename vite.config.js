@@ -2,6 +2,42 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import fs from 'fs/promises';
+
+/**
+ * WebP copies of every JPG / PNG under /images (hero, regions, states) written into the BUILD output only.
+ * The app asks for the .webp in production (utils/product.js → toWebp), so photos are ~30–70 % smaller,
+ * while the repo and dev server keep the originals. Runs after the bundle is written; sharp is a dev dependency.
+ */
+function webpImagesPlugin() {
+  return {
+    name: 'wah-webp-images',
+    apply: 'build',
+    async closeBundle() {
+      let sharp;
+      try { sharp = (await import('sharp')).default; } catch { this.warn('sharp not installed — WebP copies skipped'); return; }
+      const root = path.resolve(__dirname, 'dist/images');
+      const files = [];
+      const walk = async (dir) => {
+        for (const e of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+          const p = path.join(dir, e.name);
+          if (e.isDirectory()) await walk(p);
+          else if (/\.(jpe?g|png)$/i.test(e.name)) files.push(p);
+        }
+      };
+      await walk(root);
+      let before = 0, after = 0;
+      for (let i = 0; i < files.length; i += 8) {   // 8 at a time: fast without exhausting the build machine
+        await Promise.all(files.slice(i, i + 8).map(async (f) => {
+          const out = f.replace(/\.(jpe?g|png)$/i, '.webp');
+          await sharp(f).rotate().webp({ quality: 78, effort: 4 }).toFile(out);
+          before += (await fs.stat(f)).size; after += (await fs.stat(out)).size;
+        }));
+      }
+      if (files.length) console.log(`[webp] ${files.length} images: ${(before / 1048576).toFixed(1)} MB → ${(after / 1048576).toFixed(1)} MB`);
+    },
+  };
+}
 
 /**
  * Content-Security-Policy for the production build.
@@ -72,7 +108,7 @@ export default defineConfig(({ mode }) => {
   try { apiOrigin = new URL(env.VITE_API_URL || 'http://localhost:5056/api').origin; } catch { /* relative API URL → 'self' */ }
 
   return {
-    plugins: [react(), securityHeadersPlugin(apiOrigin)],
+    plugins: [react(), securityHeadersPlugin(apiOrigin), webpImagesPlugin()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),

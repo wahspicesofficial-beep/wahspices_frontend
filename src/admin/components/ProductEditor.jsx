@@ -215,7 +215,7 @@ export default function ProductEditor({ product, categories, packTypes, onClose,
               <div>
                 <div className="flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[8px] border border-dashed border-[color:var(--border-strong)] bg-[color:var(--surface-secondary)]">
                   {shownImage
-                    ? <img src={shownImage} alt="" className="h-full w-full object-cover" />
+                    ? <img loading="lazy" decoding="async" src={shownImage} alt="" className="h-full w-full object-cover" />
                     : <div className="text-center text-[color:var(--text-muted)]"><ImageOff className="mx-auto mb-1 size-7" strokeWidth={1.5} /><span className="text-[12px]">No image</span></div>}
                 </div>
                 <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="hidden" onChange={pickFile} />

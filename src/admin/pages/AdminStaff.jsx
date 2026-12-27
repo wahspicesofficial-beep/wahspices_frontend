@@ -39,7 +39,7 @@ const nullIfEmpty = (v) => (v === '' || v === undefined ? null : v);
 
 function Avatar({ name, photo, size = 'size-6 text-[11px]' }) {
   return photo
-    ? <img src={photo} className={cn(size, 'shrink-0 rounded-full object-cover')} alt="" />
+    ? <img loading="lazy" decoding="async" src={photo} className={cn(size, 'shrink-0 rounded-full object-cover')} alt="" />
     : <div className={cn(size, 'flex shrink-0 items-center justify-center rounded-full bg-[color:var(--primary)] font-bold text-white')}>{(name || '?')[0]}</div>;
 }
 

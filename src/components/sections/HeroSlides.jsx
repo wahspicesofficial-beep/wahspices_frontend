@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
+import { toWebp } from '@/utils/product';
 
 /**
  * Home hero slideshow — "which spice comes from where".
@@ -85,10 +86,10 @@ export function HeroBackdrop({ hero }) {
         if (!loaded.has(i)) return null;
         const active = i === index;
         return (
-          <img
+          <img loading="lazy" decoding="async"
             key={`${s.image}-${i}`}
-            src={s.image}
-            srcSet={s.imageSmall ? `${s.imageSmall} 960w, ${s.image} 1920w` : undefined}
+            src={toWebp(s.image)}
+            srcSet={s.imageSmall ? `${toWebp(s.imageSmall)} 960w, ${toWebp(s.image)} 1920w` : undefined}
             sizes="100vw"
             alt={active ? (s.alt || [s.spice, s.region].filter(Boolean).join(' — ') || 'Indian spices') : ''}
             aria-hidden={!active}

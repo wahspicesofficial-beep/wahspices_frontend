@@ -225,14 +225,14 @@ export function PerformancePanel({ scope, salespeople }) {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="By area">
           {(data?.byArea || []).length === 0 ? <p className="p-4 text-[13px] text-[color:var(--text-muted)]">No data</p> : (
-            <table><thead><tr><th className="text-left">Area</th><th className="text-right">Orders</th><th className="text-right">Shops</th><th className="text-right">Value</th></tr></thead>
-              <tbody>{data.byArea.map((x) => <tr key={`${x.areaId}`}><td className="font-bold">{x.name}</td><td className="text-right">{x.orders}</td><td className="text-right">{x.shops}</td><td className="text-right font-bold">{inr(x.value)}</td></tr>)}</tbody></table>
+            <div className="overflow-x-auto"><table><thead><tr><th className="text-left">Area</th><th className="text-right">Orders</th><th className="text-right">Shops</th><th className="text-right">Value</th></tr></thead>
+              <tbody>{data.byArea.map((x) => <tr key={`${x.areaId}`}><td className="font-bold">{x.name}</td><td className="text-right">{x.orders}</td><td className="text-right">{x.shops}</td><td className="text-right font-bold">{inr(x.value)}</td></tr>)}</tbody></table></div>
           )}
         </Card>
         <Card title="Top shops">
           {(data?.topShops || []).length === 0 ? <p className="p-4 text-[13px] text-[color:var(--text-muted)]">No data</p> : (
-            <table><thead><tr><th className="text-left">Shop</th><th className="text-left">Area</th><th className="text-right">Orders</th><th className="text-right">Value</th></tr></thead>
-              <tbody>{data.topShops.map((x) => <tr key={x.clientId}><td className="font-bold">{x.name}</td><td>{x.area || '—'}</td><td className="text-right">{x.orders}</td><td className="text-right font-bold">{inr(x.value)}</td></tr>)}</tbody></table>
+            <div className="overflow-x-auto"><table><thead><tr><th className="text-left">Shop</th><th className="text-left">Area</th><th className="text-right">Orders</th><th className="text-right">Value</th></tr></thead>
+              <tbody>{data.topShops.map((x) => <tr key={x.clientId}><td className="font-bold">{x.name}</td><td>{x.area || '—'}</td><td className="text-right">{x.orders}</td><td className="text-right font-bold">{inr(x.value)}</td></tr>)}</tbody></table></div>
           )}
         </Card>
       </div>

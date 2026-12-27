@@ -238,7 +238,7 @@ export default function AdminMessages() {
           items={[{ value: 'all', label: 'All', count: totalAll }, ...statuses.map((s) => ({ value: s, label: STATUS_LABEL[s] || s, count: counts[s] ?? 0 }))]}
         />
         <Toolbar className="mb-3">
-          <SearchInput value={search} onChange={setSearch} placeholder="Search name, email, ticket, subject or message…" />
+          <SearchInput debounce={0} value={search} onChange={setSearch} placeholder="Search name, email, ticket, subject or message…" />
         </Toolbar>
 
         <div className="overflow-x-auto">

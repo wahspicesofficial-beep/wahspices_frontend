@@ -104,7 +104,7 @@ function BlogDetailView({ slug }) {
       <div className="py-16 text-white relative overflow-hidden" style={{ backgroundColor: blog.bgColor }}>
         {blog.image && (
           <>
-            <img src={blog.image} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            <img loading="lazy" decoding="async" src={blog.image} alt="" className="absolute inset-0 w-full h-full object-cover" />
             <div className="absolute inset-0 bg-black/55" />
           </>
         )}
@@ -154,7 +154,7 @@ function BlogDetailView({ slug }) {
           {blog.relatedProducts.map((p) => (
             <div key={p.id} className="mt-8 bg-brand-green/5 rounded-2xl p-5 flex items-center gap-4">
               {p.imageUrl
-                ? <img src={getImageUrl(p.imageUrl)} alt={p.name} className="w-12 h-12 rounded-xl object-cover" />
+                ? <img loading="lazy" decoding="async" src={getImageUrl(p.imageUrl)} alt={p.name} className="w-12 h-12 rounded-xl object-cover" />
                 : <div className="w-12 h-12 bg-brand-green rounded-xl flex items-center justify-center text-white font-bold">W!</div>}
               <div>
                 <div className="font-heading font-bold text-brand-green-dark">{p.name}</div>

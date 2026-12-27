@@ -68,7 +68,7 @@ export function ImageUpload({ value, onChange }) {
     <FieldGroup label="Image" hint="Optional. JPG, PNG, WEBP or GIF up to 5 MB — wide images (e.g. 1200×600) look best.">
       {value ? (
         <div className="relative overflow-hidden rounded-[6px] border border-[color:var(--border)] bg-[color:var(--surface-secondary)]">
-          <img src={getImageUrl(value)} alt="" className="block max-h-44 w-full object-contain" />
+          <img loading="lazy" decoding="async" src={getImageUrl(value)} alt="" className="block max-h-44 w-full object-contain" />
           <div className="absolute right-2 top-2 flex gap-1.5">
             <Button size="sm" variant="secondary" onClick={() => inputRef.current?.click()} loading={busy}>Replace</Button>
             <Button size="sm" variant="danger" onClick={() => onChange('')}><Trash2 className="size-3.5" />Remove</Button>
@@ -123,7 +123,7 @@ export function ProductPicker({ value = [], onChange }) {
           <div className="flex flex-wrap gap-1.5">
             {selected.map((p) => (
               <span key={p.id} className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--border)] bg-[color:var(--surface-elevated)] py-0.5 pl-1 pr-2 text-[12px]">
-                {p.imageUrl && <img src={getImageUrl(p.imageUrl)} alt="" className="size-5 rounded-full object-cover" />}
+                {p.imageUrl && <img loading="lazy" decoding="async" src={getImageUrl(p.imageUrl)} alt="" className="size-5 rounded-full object-cover" />}
                 {p.name}
                 <button type="button" onClick={() => remove(p.id)} aria-label={`Remove ${p.name}`} className="text-[color:var(--text-muted)] hover:text-[color:var(--danger)]"><X className="size-3" /></button>
               </span>
@@ -138,7 +138,7 @@ export function ProductPicker({ value = [], onChange }) {
                 {results.filter((p) => !value.includes(p.id)).map((p) => (
                   <li key={p.id}>
                     <button type="button" onClick={() => add(p)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] hover:bg-[color:var(--surface-hover)]">
-                      {p.imageUrl ? <img src={getImageUrl(p.imageUrl)} alt="" className="size-7 rounded object-cover" /> : <span className="size-7 rounded bg-[color:var(--surface-secondary)]" />}
+                      {p.imageUrl ? <img loading="lazy" decoding="async" src={getImageUrl(p.imageUrl)} alt="" className="size-7 rounded object-cover" /> : <span className="size-7 rounded bg-[color:var(--surface-secondary)]" />}
                       <span className="flex-1 truncate">{p.name} <span className="text-[color:var(--text-muted)]">{p.weight}</span></span>
                       <span className="tabular-nums text-[color:var(--text-muted)]">₹{p.price}</span>
                     </button>

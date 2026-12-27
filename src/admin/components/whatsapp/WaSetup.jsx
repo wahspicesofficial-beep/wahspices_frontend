@@ -197,7 +197,7 @@ function ProfilePhoto({ url, onChange }) {
     <div className="flex items-center gap-3">
       <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label="Change profile photo"
         className="group relative size-16 shrink-0 overflow-hidden rounded-full border border-[color:var(--border)] bg-[color:var(--surface-secondary)]">
-        {shown ? <img src={shown} alt="" className="size-full object-cover" /> : <Store className="m-auto size-7 text-[color:var(--text-muted)]" />}
+        {shown ? <img loading="lazy" decoding="async" src={shown} alt="" className="size-full object-cover" /> : <Store className="m-auto size-7 text-[color:var(--text-muted)]" />}
         <span className={`absolute inset-0 flex items-center justify-center bg-black/45 text-white transition-opacity ${busy ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
           {busy ? <RefreshCw className="size-5 animate-spin" /> : <Camera className="size-5" />}
         </span>
@@ -239,7 +239,7 @@ function QrCard({ disabled }) {
         <div className="flex gap-1.5"><input className="input-field w-full" maxLength={140} value={msg} onChange={(e) => setMsg(e.target.value)} disabled={disabled} /><Button disabled={disabled} loading={busy === 'new'} onClick={create}><QrCode className="size-4" />Create</Button></div>
         {list?.map((q) => (
           <div key={q.code} className="flex items-center gap-3 rounded-[6px] border border-[color:var(--border)] p-2">
-            {q.qr_image_url ? <img src={q.qr_image_url} alt="" className="size-16 rounded bg-white" /> : <QrCode className="size-10" />}
+            {q.qr_image_url ? <img loading="lazy" decoding="async" src={q.qr_image_url} alt="" className="size-16 rounded bg-white" /> : <QrCode className="size-10" />}
             <div className="min-w-0 flex-1 text-[12.5px]">
               <div className="truncate font-bold">{q.prefilled_message}</div>
               <a href={q.deep_link_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#027eb5]">{q.deep_link_url}<ExternalLink className="size-3" /></a>

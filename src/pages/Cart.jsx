@@ -70,8 +70,8 @@ export default function Cart() {
               <motion.div key={lineKey(item)} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} exit={{ opacity: 0, x: -100 }} className="bg-white rounded-2xl p-5 shadow-card flex gap-5">
                 <div className="w-20 h-24 rounded-xl flex-shrink-0 flex flex-col items-center justify-center" style={{ backgroundColor: item.image ? '#f5f5f5' : (item.bgColor || '#1a5c2e') }}>
                   {item.image
-                    ? <img src={item.image} alt={item.name} className="w-full h-full object-cover rounded-xl" />
-                    : <><img src="/wah_logo.jpg" alt="Wah Spices" className="w-14 h-10 object-contain rounded" /><div className="text-white/70 text-xs text-center leading-tight px-1 mt-1">{item.name}</div></>
+                    ? <img loading="lazy" decoding="async" src={item.image} alt={item.name} className="w-full h-full object-cover rounded-xl" />
+                    : <><img loading="lazy" decoding="async" src="/wah_logo.jpg" width="860" height="512" alt="Wah Spices" className="w-14 h-10 object-contain rounded" /><div className="text-white/70 text-xs text-center leading-tight px-1 mt-1">{item.name}</div></>
                   }
                 </div>
 

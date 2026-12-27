@@ -99,7 +99,7 @@ export default function ProductCard({ product }) {
                 style={{ transform: isHovered ? 'scale(1.08)' : 'scale(1)' }}
               >
                 <div className="w-20 h-28 bg-white/10 backdrop-blur-sm rounded-xl border-2 border-white/25 flex flex-col items-center justify-center p-2 shadow-lg">
-                  <img src="/wah_logo.jpg" alt="Wah Spices" className="w-14 h-10 object-contain rounded" />
+                  <img loading="lazy" decoding="async" src="/wah_logo.jpg" width="860" height="512" alt="Wah Spices" className="w-14 h-10 object-contain rounded" />
                   <div className="w-8 h-px bg-white/40 mb-1" />
                   <div className="text-white/90 font-body text-center text-[10px] leading-tight font-medium">{product.name}</div>
                   <div className="mt-2 text-white/50 text-[9px] font-body">{weight}</div>

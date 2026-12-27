@@ -334,7 +334,7 @@ function MediaBlock({ m }) {
   if (error) return <div className="mb-1 rounded bg-black/5 px-2 py-3 text-[12px] text-[#667781]">Media is no longer available</div>;
   if (!url) return <div className="mb-1 flex h-40 w-56 items-center justify-center rounded bg-black/5"><Loader2 className="size-5 animate-spin text-[#8696a0]" /></div>;
   if (m.type === 'image' || m.type === 'sticker')
-    return <a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt="" className={cn('mb-1 rounded-[6px] object-cover', m.type === 'sticker' ? 'size-32 bg-transparent' : 'max-h-72 w-full min-w-48')} /></a>;
+    return <a href={url} target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" src={url} alt="" className={cn('mb-1 rounded-[6px] object-cover', m.type === 'sticker' ? 'size-32 bg-transparent' : 'max-h-72 w-full min-w-48')} /></a>;
   if (m.type === 'video') return <video src={url} controls className="mb-1 max-h-72 w-full rounded-[6px]" />;
   return <audio src={url} controls className="mb-1 w-64 max-w-full" />;
 }

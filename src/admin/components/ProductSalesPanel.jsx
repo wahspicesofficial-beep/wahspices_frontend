@@ -67,7 +67,7 @@ export default function ProductSalesPanel({ product, onClose }) {
               </div>
             )}
             <Toolbar>
-              <SearchInput value={search} onChange={setSearch} placeholder="Search order #, customer, phone…" className="max-w-xs" />
+              <SearchInput debounce={0} value={search} onChange={setSearch} placeholder="Search order #, customer, phone…" className="max-w-xs" />
               <select className="input-field h-9 w-auto" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Order status">
                 <option value="">All order statuses</option>
                 {lookupOptions(lk.enumList('OrderStatus'), status).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}

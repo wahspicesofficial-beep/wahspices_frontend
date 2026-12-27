@@ -105,7 +105,7 @@ export default function AdminPayments() {
       <Card>
         <div className="space-y-3 p-3">
           <Toolbar>
-            <SearchInput value={search} onChange={setSearch} placeholder="Search order #, customer, gateway id…" className="max-w-sm" />
+            <SearchInput debounce={0} value={search} onChange={setSearch} placeholder="Search order #, customer, gateway id…" className="max-w-sm" />
             <select className="input-field h-9 w-auto" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Payment status">
               <option value="">All statuses</option>
               {lookupOptions(lk.enumList('PaymentStatus'), status).map((o) => <option key={o.value} value={o.value}>{o.label}{totals?.byStatus?.[o.value] ? ` (${totals.byStatus[o.value]})` : ''}</option>)}

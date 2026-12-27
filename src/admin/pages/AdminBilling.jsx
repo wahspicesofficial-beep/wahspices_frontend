@@ -217,7 +217,7 @@ function ImageField({ label, value, onChange, hint }) {
       <span className="mb-1 block text-[12px] font-bold text-[color:var(--text-secondary)]">{label}</span>
       <div className="flex items-center gap-3">
         <div className="flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[6px] border border-[color:var(--border)] bg-white">
-          {value ? <img src={value} alt={label} className="max-h-12 max-w-[88px] object-contain" /> : <ImageIcon className={`size-5 ${muted}`} />}
+          {value ? <img loading="lazy" decoding="async" src={value} alt={label} className="max-h-12 max-w-[88px] object-contain" /> : <ImageIcon className={`size-5 ${muted}`} />}
         </div>
         <div className="min-w-0 flex-1 space-y-1.5">
           <input

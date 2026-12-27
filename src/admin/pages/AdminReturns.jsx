@@ -83,7 +83,7 @@ export default function AdminReturns() {
       <Card>
         <div className="space-y-3 p-3">
           <Toolbar>
-            <SearchInput value={search} onChange={setSearch} placeholder="Search return #, order #, customer, phone…" className="max-w-sm" />
+            <SearchInput debounce={0} value={search} onChange={setSearch} placeholder="Search return #, order #, customer, phone…" className="max-w-sm" />
             <input type="date" className="input-field h-9 w-auto" value={fromDate} onChange={(e) => setFromDate(e.target.value)} aria-label="From date" />
             <input type="date" className="input-field h-9 w-auto" value={toDate} onChange={(e) => setToDate(e.target.value)} aria-label="To date" />
           </Toolbar>
@@ -368,7 +368,7 @@ function PhotoGallery({ photos }) {
       <div className="flex flex-wrap gap-2">
         {urls.map((u, i) => (
           <button key={u} type="button" onClick={() => setOpen(i)} className="size-20 overflow-hidden rounded-[6px] border border-[color:var(--border)] hover:opacity-90" aria-label={`Open photo ${i + 1}`}>
-            <img src={u} alt={`Customer photo ${i + 1}`} className="size-full object-cover" />
+            <img loading="lazy" decoding="async" src={u} alt={`Customer photo ${i + 1}`} className="size-full object-cover" />
           </button>
         ))}
         {urls.length + failed < photos.length && Array.from({ length: photos.length - urls.length - failed }).map((_, i) => <Skeleton key={i} className="block size-20" />)}
@@ -376,7 +376,7 @@ function PhotoGallery({ photos }) {
       {failed > 0 && <p className="mt-1 text-[12px] text-[color:var(--danger)]">{failed} photo(s) could not be loaded.</p>}
       {open !== null && urls[open] && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4" onClick={() => setOpen(null)} role="dialog" aria-label="Photo viewer">
-          <img src={urls[open]} alt={`Customer photo ${open + 1}`} className="max-h-[88vh] max-w-full rounded-[6px]" onClick={(e) => e.stopPropagation()} />
+          <img loading="lazy" decoding="async" src={urls[open]} alt={`Customer photo ${open + 1}`} className="max-h-[88vh] max-w-full rounded-[6px]" onClick={(e) => e.stopPropagation()} />
           <button type="button" className="absolute right-4 top-4 rounded-full bg-white/90 p-2" onClick={() => setOpen(null)} aria-label="Close"><X className="size-4" /></button>
           {urls.length > 1 && (
             <>

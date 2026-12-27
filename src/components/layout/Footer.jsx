@@ -22,8 +22,8 @@ export default function Footer() {
           <div className="col-span-2 md:col-span-3 lg:col-span-2">
             {/* Logo */}
             <div className="mb-3">
-              <img
-                src="/wah_logo.png"
+              <img loading="lazy" decoding="async"
+                src="/wah_logo.png" width="800" height="452"
                 alt="Wah Spices"
                 className="h-24 w-auto object-contain bg-brand-cream rounded-xl px-3 py-2"
               />

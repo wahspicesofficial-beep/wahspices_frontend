@@ -203,7 +203,7 @@ export default function AdminFeedback() {
           items={[{ value: 'all', label: 'All', count: st.total ?? 0 }, ...statuses.map((s) => ({ value: s, label: s, count: st[s.toLowerCase()] ?? 0 }))]}
         />
         <Toolbar className="mb-3">
-          <SearchInput value={search} onChange={setSearch} placeholder="Search name, email, product or message…" />
+          <SearchInput debounce={0} value={search} onChange={setSearch} placeholder="Search name, email, product or message…" />
           <Segmented size="sm" value={rating} onChange={withReset(setRating)} options={[{ value: 'all', label: 'All ★' }, ...[5, 4, 3, 2, 1].map((r) => ({ value: String(r), label: `${r}★` }))]} />
           <label className="inline-flex items-center gap-2 text-[13px]">
             <input type="checkbox" checked={featuredOnly} onChange={(e) => { setFeaturedOnly(e.target.checked); setPage(1); }} />

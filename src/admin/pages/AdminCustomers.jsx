@@ -595,7 +595,7 @@ export default function AdminCustomers() {
   const filterBar = (
     <Toolbar>
       <div className="relative min-w-[200px] max-w-sm flex-1">
-        <SearchInput value={search} onChange={withReset(setSearch)} placeholder="Search name, contact, phone, email, city…" className="!max-w-none" />
+        <SearchInput debounce={0} value={search} onChange={withReset(setSearch)} placeholder="Search name, contact, phone, email, city…" className="!max-w-none" />
       </div>
       <select value={catFilter} onChange={e => withReset(setCatFilter)(e.target.value)} className={`${inp} !w-44`}>
         <option value="All">All Categories</option>

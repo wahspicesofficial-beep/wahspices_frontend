@@ -69,7 +69,7 @@ export default function About() {
               <div className="bg-brand-green-dark rounded-3xl p-10 text-white text-center">
                 {/* the logo is green — give it a cream tile so it stays visible on this dark green card */}
                 <div className="inline-block bg-brand-cream rounded-2xl px-5 py-3 mb-4 shadow-lg ring-1 ring-white/10">
-                  <img src="/wah_logo.png" alt={settings.siteName} className="h-24 md:h-28 w-auto object-contain" />
+                  <img loading="eager" decoding="async" src="/wah_logo.png" width="800" height="452" alt={settings.siteName} className="h-24 md:h-28 w-auto object-contain" />
                 </div>
                 <div className="font-accent text-2xl text-green-300 mb-6">"{settings.tagline}"</div>
                 <div className="grid grid-cols-2 gap-4">
@@ -129,7 +129,7 @@ export default function About() {
                 transition={{ delay: i * 0.1 }}
                 className="card p-8 text-center w-72"
               >
-                <img
+                <img loading="lazy" decoding="async"
                   src={member.photo || '/wah_logo.jpg'}
                   alt={member.name}
                   className="w-28 h-28 rounded-full object-cover mx-auto mb-4 border-4 border-brand-green shadow-brand"

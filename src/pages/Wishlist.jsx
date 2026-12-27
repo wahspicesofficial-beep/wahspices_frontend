@@ -48,8 +48,8 @@ export default function Wishlist() {
               <Link to={`/product/${product.slug}`}>
                 <div className="relative h-48 flex items-center justify-center" style={{ backgroundColor: product.image ? '#f5f5f5' : (product.bgColor || '#1a5c2e') }}>
                   {product.image
-                    ? <img src={product.image} alt={product.name} className="w-full h-full object-contain" />
-                    : <img src="/wah_logo.jpg" alt="Wah Spices" className="w-20 h-16 object-contain" />
+                    ? <img loading="lazy" decoding="async" src={product.image} alt={product.name} className="w-full h-full object-contain" />
+                    : <img loading="lazy" decoding="async" src="/wah_logo.jpg" width="860" height="512" alt="Wah Spices" className="w-20 h-16 object-contain" />
                   }
                 </div>
               </Link>

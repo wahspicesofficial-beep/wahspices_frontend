@@ -106,14 +106,14 @@ export default function ProductDetail() {
               style={{ backgroundColor: product.image ? '#f5efe3' : (product.bgColor || '#1a5c2e') }}
             >
               {product.image ? (
-                <img src={product.image} alt={product.name} className="w-full h-full object-contain" />
+                <img loading="eager" decoding="async" fetchPriority="high" src={product.image} alt={product.name} className="w-full h-full object-contain" />
               ) : (
                 <>
                   <div className="absolute w-64 h-64 bg-white/5 rounded-full -top-16 -right-16" />
                   <div className="absolute w-48 h-48 bg-white/5 rounded-full -bottom-12 -left-12" />
                   <motion.div animate={{ y: [0, -12, 0] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }} className="relative z-10 flex flex-col items-center gap-3">
                     <div className="w-44 h-60 bg-white/10 backdrop-blur-sm rounded-2xl border-4 border-white/25 flex flex-col items-center justify-center p-4 shadow-2xl">
-                      <img src="/wah_logo.jpg" alt="Wah Spices" className="w-24 h-16 object-contain rounded-lg mb-1" />
+                      <img loading="lazy" decoding="async" src="/wah_logo.jpg" width="860" height="512" alt="Wah Spices" className="w-24 h-16 object-contain rounded-lg mb-1" />
                       <div className="w-20 h-0.5 bg-white/30 my-2" />
                       <div className="text-white font-heading font-semibold text-lg text-center leading-tight">{product.name}</div>
                       <div className="mt-3 text-white/70 text-xs">{weight}</div>

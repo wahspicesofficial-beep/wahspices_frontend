@@ -33,7 +33,7 @@ function CustomerPreview({ f, typeLabel }) {
         <div className={`rounded-[10px] bg-black/50 p-5 ${f.showAsBanner ? '' : 'opacity-40'}`}>
           <div className="relative mx-auto max-w-sm overflow-hidden rounded-3xl bg-white font-body shadow-2xl">
             <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-gray-700 shadow"><X className="h-4 w-4" /></span>
-            {f.imageUrl && <img src={getImageUrl(f.imageUrl)} alt="" className="block max-h-48 w-full object-cover" />}
+            {f.imageUrl && <img loading="lazy" decoding="async" src={getImageUrl(f.imageUrl)} alt="" className="block max-h-48 w-full object-cover" />}
             <div className="p-5">
               <span className="inline-block rounded-full bg-brand-orange/15 px-3 py-1 text-xs font-semibold text-[#9a5b00]">{typeLabel}</span>
               <div className="mt-2 pr-6 text-lg font-bold leading-snug text-brand-green-dark">{f.title || 'Your title'}</div>
@@ -49,7 +49,7 @@ function CustomerPreview({ f, typeLabel }) {
       <div>
         <div className="mb-1.5 flex items-center gap-1 text-[12px] text-[color:var(--text-muted)]"><Bell className="size-3.5" />Notification bell preview</div>
         <div className="flex gap-3 rounded-[8px] border border-[color:var(--border)] bg-white p-3 font-body">
-          {f.imageUrl ? <img src={getImageUrl(f.imageUrl)} alt="" className="h-12 w-12 rounded-xl object-cover" /> : <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-cream text-brand-green"><Bell className="h-5 w-5" /></span>}
+          {f.imageUrl ? <img loading="lazy" decoding="async" src={getImageUrl(f.imageUrl)} alt="" className="h-12 w-12 rounded-xl object-cover" /> : <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-cream text-brand-green"><Bell className="h-5 w-5" /></span>}
           <div className="min-w-0 flex-1">
             <div className="text-[10px] text-gray-400"><span className="rounded-full bg-brand-orange/15 px-2 py-0.5 font-semibold text-[#9a5b00]">{typeLabel}</span> · just now</div>
             <div className="mt-1 line-clamp-2 text-sm font-semibold text-gray-900">{f.title || 'Your title'}</div>
@@ -218,7 +218,7 @@ export default function AdminBroadcasts() {
                     <tr key={b.id} className="border-b border-[color:var(--border)] align-top" data-testid="broadcast-row">
                       <td className="py-2.5 pr-3">
                         <div className="flex items-start gap-2">
-                          {b.imageUrl ? <img src={getImageUrl(b.imageUrl)} alt="" className="size-9 rounded-[6px] object-cover" /> : <span className="flex size-9 items-center justify-center rounded-[6px] bg-[color:var(--surface-secondary)]"><Radio className="size-4 text-[color:var(--text-muted)]" /></span>}
+                          {b.imageUrl ? <img loading="lazy" decoding="async" src={getImageUrl(b.imageUrl)} alt="" className="size-9 rounded-[6px] object-cover" /> : <span className="flex size-9 items-center justify-center rounded-[6px] bg-[color:var(--surface-secondary)]"><Radio className="size-4 text-[color:var(--text-muted)]" /></span>}
                           <div className="min-w-0">
                             <div className="font-bold">{b.title}</div>
                             <div className="flex flex-wrap items-center gap-1 text-[12px] text-[color:var(--text-muted)]">

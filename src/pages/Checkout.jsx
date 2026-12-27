@@ -383,7 +383,7 @@ export default function Checkout() {
                   {items.map((item) => (
                     <div key={lineKey(item)} className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-xl flex-shrink-0 flex items-center justify-center" style={{ backgroundColor: item.bgColor || '#1a5c2e' }}>
-                        <img src="/wah_logo.jpg" alt="Wah Spices" className="w-10 h-8 object-contain rounded" />
+                        <img loading="lazy" decoding="async" src="/wah_logo.jpg" width="860" height="512" alt="Wah Spices" className="w-10 h-8 object-contain rounded" />
                       </div>
                       <div className="flex-1"><div className="text-sm font-medium text-gray-800">{item.name}</div><div className="text-xs text-gray-400">{item.weight ? `${item.weight} · ` : ''}Qty: {item.quantity || 1}</div></div>
                       <div className="font-bold text-brand-green text-sm">₹{item.price * (item.quantity || 1)}</div>

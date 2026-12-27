@@ -5,9 +5,20 @@ import { ASSET_ORIGIN } from '@/config/apiEndpoints';
 // Uploaded files: same site in production (/uploads is proxied to the API), the API host in development.
 export const API_ORIGIN = ASSET_ORIGIN;
 
+/**
+ * Site photos under /images/… are shipped as WebP too (vite.config.js → webpImagesPlugin writes them at build
+ * time), so production asks for the smaller file. Uploaded images (/uploads/…) are negotiated by the API itself
+ * (same URL, WebP when the browser accepts it). Dev serves the originals.
+ */
+export function toWebp(url) {
+  if (!url || !import.meta.env.PROD) return url;
+  return /^\/images\/[\w/.-]+\.(jpe?g|png)$/i.test(url) ? url.replace(/\.(jpe?g|png)$/i, '.webp') : url;
+}
+
 /** Absolute URL for an image path coming from the API ("/uploads/..." or already absolute). */
 export function getImageUrl(url) {
   if (!url) return null;
+  if (url.startsWith('/images/')) return toWebp(url);
   if (/^(https?:)?\/\//i.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return url;
   if (url.startsWith('/uploads/')) return `${API_ORIGIN}${url}`;
   return url; // frontend public asset like /wah_logo.jpg

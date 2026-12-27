@@ -167,7 +167,7 @@ export default function AdminReviews() {
         />
 
         <Toolbar>
-          <SearchInput value={search} onChange={setSearch} placeholder="Search title, comment, customer or product…" />
+          <SearchInput debounce={0} value={search} onChange={setSearch} placeholder="Search title, comment, customer or product…" />
           <select value={rating} onChange={(e) => setRating(e.target.value)} className="input-field h-9 w-auto py-0">
             <option value="">All ratings</option>
             {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} star{n > 1 ? 's' : ''}</option>)}

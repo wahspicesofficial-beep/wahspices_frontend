@@ -675,7 +675,7 @@ function ReturnModal({ order, onClose, onDone }) {
             <div className="flex flex-wrap gap-2">
               {photos.map((p, idx) => (
                 <div key={p.url} className="relative w-16 h-16 rounded-xl overflow-hidden border border-gray-100">
-                  <img src={p.url} alt={`Photo ${idx + 1}`} className="w-full h-full object-cover" />
+                  <img loading="lazy" decoding="async" src={p.url} alt={`Photo ${idx + 1}`} className="w-full h-full object-cover" />
                   <button type="button" onClick={() => removePhoto(idx)} aria-label="Remove photo" className="absolute top-0.5 right-0.5 bg-white/90 rounded-full p-0.5"><X className="w-3 h-3" /></button>
                 </div>
               ))}
@@ -738,13 +738,13 @@ function ReturnPhotos({ returnId }) {
       <div className="flex flex-wrap gap-2">
         {urls.map((u, i) => (
           <button key={u} type="button" onClick={() => setBig(u)} className="w-14 h-14 rounded-lg overflow-hidden border border-gray-100">
-            <img src={u} alt={`Return photo ${i + 1}`} className="w-full h-full object-cover" />
+            <img loading="lazy" decoding="async" src={u} alt={`Return photo ${i + 1}`} className="w-full h-full object-cover" />
           </button>
         ))}
       </div>
       {big && (
         <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onClick={() => setBig(null)}>
-          <img src={big} alt="Return photo" className="max-w-full max-h-[85vh] rounded-xl" />
+          <img loading="lazy" decoding="async" src={big} alt="Return photo" className="max-w-full max-h-[85vh] rounded-xl" />
           <button type="button" onClick={() => setBig(null)} aria-label="Close" className="absolute top-4 right-4 bg-white rounded-full p-2"><X className="w-5 h-5" /></button>
         </div>
       )}
