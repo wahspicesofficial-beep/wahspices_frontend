@@ -145,15 +145,15 @@ export default function About() {
       </section>
 
       {/* CTA */}
-      <section className="section-padding bg-brand-green-dark text-white text-center">
+      <section className="section-padding bg-brand-orange text-white text-center">
         <div className="container-custom">
           <h2 data-split key={fill(about.ctaTitle)} className="text-3xl md:text-4xl font-heading font-bold mb-4">
             {fill(about.ctaTitle)}
           </h2>
-          <p className="text-green-300 mb-8 max-w-xl mx-auto">
+          <p className="text-white/80 mb-8 max-w-xl mx-auto">
             {fill(about.ctaText)}
           </p>
-          <Link to={safeHref(about.ctaLink, '/products')} className="bg-brand-orange hover:bg-brand-orange-light text-white px-10 py-4 rounded-2xl font-semibold transition-all hover:-translate-y-1">
+          <Link to={safeHref(about.ctaLink, '/products')} className="inline-block bg-brand-green-dark hover:bg-brand-green text-white px-10 py-4 rounded-2xl font-semibold transition-all hover:-translate-y-1">
             {fill(about.ctaButton)}
           </Link>
         </div>
