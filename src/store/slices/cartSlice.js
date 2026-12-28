@@ -3,6 +3,10 @@ import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import api from '@/services/api';
 import { useSiteContent } from '@/content/useSiteContent';
+import { createAction } from '@reduxjs/toolkit';
+import { productsLiveUpdated, refreshQuote } from '@/store/liveCatalog';
+
+export const clearPriceNotices = createAction('cart/clearPriceNotices');
 
 // Each cart line is identified by cartKey = "<productId>-<variantId>" so different
 // pack sizes of the same product are separate lines. Older carts only had `id`.
@@ -113,7 +117,8 @@ export function useCartQuote() {
   const items = useSelector((s) => s.cart.items);
   const couponCode = useSelector((s) => s.cart.couponResult?.code || null);
   const { quote, quoteLoading, quoteError } = useSelector((s) => s.cart);
-  const key = JSON.stringify([quoteLines(items), couponCode]);
+  const nonce = useSelector((s) => s.cart.quoteNonce);   // live price push / failed order → re-price
+  const key = JSON.stringify([quoteLines(items), couponCode, nonce]);
   useEffect(() => {
     if (!items.length) return undefined;
     const t = setTimeout(() => { dispatch(fetchQuote({ items, couponCode })); }, 250);
@@ -143,6 +148,8 @@ const cartSlice = createSlice({
     drawerOpen: false,
     loading: false,
     error: null,
+    quoteNonce: 0,        // bump → useCartQuote re-prices the cart
+    priceNotices: [],     // [{ key, name, weight, from, to }] shown once by LivePriceNotifier
   },
   reducers: {
     // payload: a cart line (see utils/product toCartItem), optional `quantity` to add
@@ -189,6 +196,33 @@ const cartSlice = createSlice({
     toggleDrawer: (state) => { state.drawerOpen = !state.drawerOpen; },
   },
   extraReducers: (builder) => {
+    builder
+      .addCase(refreshQuote, (state) => { state.quoteNonce += 1; })
+      // Real-time price / stock push: update cart line prices and re-quote if any cart product changed
+      .addCase(productsLiveUpdated, (state, action) => {
+        let touched = false;
+        for (const live of action.payload) {
+          for (const item of state.items) {
+            if (item.id !== live.id) continue;
+            touched = true;
+            if (live.removed) continue;   // the quote marks it unavailable
+            const v = item.variantId != null ? (live.variants || []).find((x) => x.id === item.variantId) : null;
+            const price = v ? v.price : live.price;
+            const mrp = v ? v.mrp : live.mrp;
+            if (price != null && Number(price) !== Number(item.price)) {
+              state.priceNotices.push({ key: `${lineKey(item)}-${Date.now()}`, name: item.name, weight: item.weight, from: item.price, to: price });
+              item.price = price;
+            }
+            if (mrp != null) item.mrp = mrp;
+          }
+        }
+        if (touched) {
+          state.quoteNonce += 1;
+          try { saveLocalCart(state.items.map((i) => ({ ...i }))); } catch { /* storage blocked */ }   // reload shows the new price
+        }
+      })
+      .addCase(clearPriceNotices, (state) => { state.priceNotices = []; });
+
     builder
       .addCase(fetchCart.pending, (state) => { state.loading = true; })
       .addCase(fetchCart.fulfilled, (state, action) => {

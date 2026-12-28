@@ -11,6 +11,7 @@ import { clearCart, lineKey, useCartQuote, useStoreSettings } from '@/store/slic
 import { fetchAddresses, addAddress } from '@/store/slices/authSlice';
 import api from '@/services/api';
 import toast from 'react-hot-toast';
+import { refreshQuote } from '@/store/liveCatalog';
 
 const addressSchema = yup.object({
   name: yup.string().min(2, 'Name must be at least 2 characters').required('Full name is required'),
@@ -180,7 +181,10 @@ export default function Checkout() {
 
     const res = await dispatch(placeOrder(orderData));
     if (!placeOrder.fulfilled.match(res)) {
-      toast.error(res.payload || 'Failed to place order. Please try again.');
+      toast.error(res.payload || 'Failed to place order. Please try again.', { duration: 6000 });
+      // Prices / stock / coupon may have changed on the server: re-price now so the summary shows the new total
+      // and the next "Place order" sends it (no page reload needed).
+      dispatch(refreshQuote());
       return null;
     }
 

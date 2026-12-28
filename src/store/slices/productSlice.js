@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import api from '@/services/api';
 import { normalizeProduct, normalizeList } from '@/utils/product';
+import { productsLiveUpdated, applyLive } from '@/store/liveCatalog';
 
 export const fetchProducts = createAsyncThunk('products/fetchAll', async (params = {}, { rejectWithValue }) => {
   try {
@@ -107,6 +108,7 @@ const productSlice = createSlice({
     limit: 12,
     selectedCategory: 'All',
     searchQuery: '',
+    live: {},   // productId → latest pushed product (or { removed: true }); ProductCard merges it anywhere it renders
   },
   reducers: {
     setSelectedCategory: (state, action) => { state.selectedCategory = action.payload; },
@@ -116,6 +118,17 @@ const productSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
+      // Real-time price / stock push from the API: patch everything we hold, remember it for cards held elsewhere
+      .addCase(productsLiveUpdated, (state, action) => {
+        for (const live of action.payload) {
+          state.live[live.id] = live;
+          const patch = (p) => (p && p.id === live.id ? applyLive(p, live) : p);
+          state.items = live.removed ? state.items.filter((p) => p.id !== live.id) : state.items.map(patch);
+          state.featured = live.removed ? state.featured.filter((p) => p.id !== live.id) : state.featured.map(patch);
+          state.relatedProducts = live.removed ? state.relatedProducts.filter((p) => p.id !== live.id) : state.relatedProducts.map(patch);
+          state.currentProduct = patch(state.currentProduct);
+        }
+      })
       .addCase(fetchProducts.pending, (state) => { state.loading = true; state.error = null; })
       .addCase(fetchProducts.fulfilled, (state, action) => {
         state.loading = false;

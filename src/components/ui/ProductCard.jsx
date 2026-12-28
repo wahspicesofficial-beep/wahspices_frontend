@@ -7,8 +7,13 @@ import { addItem } from '@/store/slices/cartSlice';
 import { toggleWishlistItem } from '@/store/slices/wishlistSlice';
 import toast from 'react-hot-toast';
 import { defaultVariant, toCartItem, isPurchasable } from '@/utils/product';
+import { applyLive } from '@/store/liveCatalog';
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product: initial }) {
+  // Live catalog: the latest pushed price / stock for this product wins over the copy this card was given
+  // (works for every list — redux, Home showcase cache, regions… — because they all render ProductCard).
+  const live = useAppSelector((s) => s.products.live[initial.id]);
+  const product = live ? applyLive(initial, live) : initial;
   const [isHovered, setIsHovered] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
   const addedTimer = useRef(null);
@@ -91,6 +96,17 @@ export default function ProductCard({ product }) {
   };
 
   const discount = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+
+  // briefly highlight the price when it changes live
+  const lastPrice = useRef(price);
+  const [priceFlash, setPriceFlash] = useState(false);
+  useEffect(() => {
+    if (lastPrice.current === price) return undefined;
+    lastPrice.current = price;
+    setPriceFlash(true);
+    const t = setTimeout(() => setPriceFlash(false), 1600);
+    return () => clearTimeout(t);
+  }, [price]);
 
   return (
     <Link to={`/product/${product.slug}`} className="block [perspective:900px]">
@@ -228,7 +244,7 @@ export default function ProductCard({ product }) {
 
           <div className="flex items-center justify-between">
             <div className="flex items-baseline gap-1.5">
-              <span className="font-body font-bold text-brand-green text-base">₹{price}</span>
+              <span className={`font-body font-bold text-base rounded px-0.5 -mx-0.5 transition-colors duration-500 ${priceFlash ? 'bg-brand-orange/20 text-brand-orange' : 'text-brand-green'}`}>₹{price}</span>
               {mrp > price && <span className="font-body text-xs text-gray-400 line-through">₹{mrp}</span>}
             </div>
 

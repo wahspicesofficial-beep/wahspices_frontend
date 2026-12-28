@@ -5,11 +5,15 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { removeFromWishlist } from '@/store/slices/wishlistSlice';
 import { addItem } from '@/store/slices/cartSlice';
 import { toCartItem } from '@/utils/product';
+import { applyLive } from '@/store/liveCatalog';
 import toast from 'react-hot-toast';
 
 export default function Wishlist() {
   const dispatch = useAppDispatch();
-  const items = useAppSelector((s) => s.wishlist.items);
+  const saved = useAppSelector((s) => s.wishlist.items);
+  // live catalog: show the current price / stock, not the copy saved when the item was wishlisted
+  const live = useAppSelector((s) => s.products.live);
+  const items = saved.map((p) => (live[p.id] ? applyLive(p, live[p.id]) : p));
 
   const handleAddToCart = (product) => {
     dispatch(addItem(toCartItem(product)));

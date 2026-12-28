@@ -12,6 +12,7 @@ import CartDrawer from '@/components/layout/CartDrawer';
 import ScrollToTopButton from '@/components/ui/ScrollToTopButton';
 import SiteContentGate from '@/components/layout/SiteContentGate';
 import NotificationsProvider from '@/components/notifications/NotificationsProvider';
+import LivePriceNotifier from '@/components/notifications/LivePriceNotifier';
 
 /* ── Pages are split per route: a visitor downloads only the page they open (and never the admin).
    Home stays in the main bundle so the landing page paints without an extra round trip. ── */
@@ -176,6 +177,7 @@ function PublicLayout() {
       <CartDrawer />
       <ScrollToTopButton />
       <NotificationsProvider />
+      <LivePriceNotifier />
       <main className="flex-1" ref={mainRef}>
         <PageTransition>
         <Suspense fallback={<PublicPageFallback />}>
