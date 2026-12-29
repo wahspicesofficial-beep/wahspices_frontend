@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import { Heart, ShoppingCart, Star, MapPin, Check } from 'lucide-react';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useMotionTemplate, useReducedMotion } from 'framer-motion';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { addItem } from '@/store/slices/cartSlice';
+import { addItem, cartQtyOfProduct } from '@/store/slices/cartSlice';
 import { toggleWishlistItem } from '@/store/slices/wishlistSlice';
 import toast from 'react-hot-toast';
-import { defaultVariant, toCartItem, isPurchasable } from '@/utils/product';
+import { defaultVariant, toCartItem, isPurchasable, qtyLimits } from '@/utils/product';
 import { applyLive } from '@/store/liveCatalog';
 
 export default function ProductCard({ product: initial }) {
@@ -38,6 +38,7 @@ export default function ProductCard({ product: initial }) {
   const dispatch = useAppDispatch();
   const wishlistItems = useAppSelector((s) => s.wishlist.items);
   const wishlisted = wishlistItems.some((i) => i.id === product.id);
+  const inCart = useAppSelector((s) => cartQtyOfProduct(s.cart.items, product.id));
 
   const variant = defaultVariant(product);
   const price = variant?.price ?? product.price;
@@ -76,11 +77,17 @@ export default function ProductCard({ product: initial }) {
   const handleAddToCart = (e) => {
     e.preventDefault();
     if (outOfStock) return;
+    const limits = qtyLimits(product);
+    if (inCart >= limits.max) {
+      toast.error(`You can order at most ${limits.max} of ${product.name} at a time`, { style: { borderRadius: '12px', fontFamily: 'Poppins, sans-serif' } });
+      return;
+    }
+    const firstMin = inCart === 0 && limits.hasMin ? limits.min : 0;
     dispatch(addItem(toCartItem(product, variant)));
     setJustAdded(true);
     clearTimeout(addedTimer.current);
     addedTimer.current = setTimeout(() => setJustAdded(false), 1400);
-    toast.success(`${product.name}${weight ? ` (${weight})` : ''} added to cart!`, {
+    toast.success(firstMin ? `${firstMin} × ${product.name}${weight ? ` (${weight})` : ''} added — minimum order is ${firstMin}` : `${product.name}${weight ? ` (${weight})` : ''} added to cart!`, {
       icon: '🛒',
       style: { borderRadius: '12px', fontFamily: 'Poppins, sans-serif' },
     });

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { X, ShoppingCart, Plus, Minus, Trash2, Package } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { closeDrawer, removeItem, updateQuantity, lineKey, useStoreSettings, useCartQuote } from '@/store/slices/cartSlice';
+import { closeDrawer, removeItem, updateQuantity, lineKey, lineLimits, useStoreSettings, useCartQuote } from '@/store/slices/cartSlice';
 
 export default function CartDrawer() {
   const dispatch = useAppDispatch();
@@ -70,7 +70,7 @@ export default function CartDrawer() {
 
                 <div className="flex-1 min-w-0">
                   <h4 className="font-body font-semibold text-gray-800 text-sm line-clamp-1">{item.name}</h4>
-                  <p className="text-xs text-gray-400 mb-2">{item.weight}</p>
+                  <p className="text-xs text-gray-400 mb-2">{item.weight}{lineLimits(items, item).text ? <span className="text-gray-500"> · {lineLimits(items, item).text}</span> : null}</p>
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="font-bold text-brand-green">₹{item.price}</span>
@@ -79,14 +79,16 @@ export default function CartDrawer() {
                     <div className="flex items-center gap-2 bg-gray-50 rounded-xl p-1">
                       <button
                         onClick={() => dispatch(updateQuantity({ key: lineKey(item), quantity: (item.quantity || 1) - 1 }))}
-                        className="w-6 h-6 rounded-lg bg-white shadow-sm flex items-center justify-center hover:bg-brand-green hover:text-white transition-colors"
+                        disabled={!lineLimits(items, item).canDec} aria-label="Decrease quantity"
+                        className="w-6 h-6 rounded-lg bg-white shadow-sm flex items-center justify-center hover:bg-brand-green hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-current"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
                       <span className="text-sm font-medium w-5 text-center">{item.quantity || 1}</span>
                       <button
                         onClick={() => dispatch(updateQuantity({ key: lineKey(item), quantity: (item.quantity || 1) + 1 }))}
-                        className="w-6 h-6 rounded-lg bg-white shadow-sm flex items-center justify-center hover:bg-brand-green hover:text-white transition-colors"
+                        disabled={!lineLimits(items, item).canInc} aria-label="Increase quantity" title={lineLimits(items, item).canInc ? undefined : lineLimits(items, item).text || 'Maximum reached'}
+                        className="w-6 h-6 rounded-lg bg-white shadow-sm flex items-center justify-center hover:bg-brand-green hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-current"
                       >
                         <Plus className="w-3 h-3" />
                       </button>

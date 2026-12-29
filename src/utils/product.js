@@ -88,6 +88,27 @@ export function minPrice(product) {
   return Math.min(...vs.map((v) => v.price));
 }
 
+/** Store-wide cap the server enforces on every product line. */
+export const STORE_MAX_QTY = 100;
+
+/**
+ * Per-order quantity limits of a product (all its pack sizes together), set by the admin.
+ * Accepts a product ({ minOrderQty, maxOrderQty }) or a cart line ({ minQty, maxQty }).
+ */
+export function qtyLimits(p) {
+  const rawMax = Number(p?.maxOrderQty ?? p?.maxQty) || STORE_MAX_QTY;
+  const max = Math.min(Math.max(1, rawMax), STORE_MAX_QTY);
+  const min = Math.min(Math.max(1, Number(p?.minOrderQty ?? p?.minQty) || 1), max);
+  return { min, max, hasMin: min > 1, hasMax: max < STORE_MAX_QTY };
+}
+
+/** "Min 2 · Max 5 per order" (or null when the product has no own limits). */
+export function qtyLimitText(p) {
+  const { min, max, hasMin, hasMax } = qtyLimits(p);
+  if (!hasMin && !hasMax) return null;
+  return [hasMin && `Min ${min}`, hasMax && `Max ${max}`].filter(Boolean).join(' · ') + ' per order';
+}
+
 /**
  * Build the cart line for a product + chosen variant.
  * cartKey keeps different pack sizes of the same product as separate cart lines.
@@ -105,6 +126,8 @@ export function toCartItem(product, variant) {
     weight: v?.weight ?? product.weight,
     price: v?.price ?? product.price,
     mrp: v?.mrp ?? product.mrp,
+    minQty: product.minOrderQty ?? null,
+    maxQty: product.maxOrderQty ?? null,
     cartKey: v ? `${product.id}-${v.id}` : `${product.id}`,
   };
 }

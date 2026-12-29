@@ -20,7 +20,7 @@ export function parseGrams(weight) {
 
 const EMPTY = {
   name: '', category: '', subCategory: '', packType: '', badge: '', state: '',
-  hsnCode: '', gstRate: 5, featured: false, isDraft: false,
+  hsnCode: '', gstRate: 5, featured: false, isDraft: false, minOrderQty: '', maxOrderQty: '',
   description: '', ingredients: '', usages: '', seoTitle: '', seoDescription: '',
 };
 
@@ -80,6 +80,7 @@ export default function ProductEditor({ product, categories, packTypes, onClose,
           name: d.name || '', category: d.category || '', subCategory: d.subCategory || '',
           packType: d.packType || '', badge: d.badge || '', state: d.state || '',
           hsnCode: d.hsnCode || '', gstRate: d.gstRate ?? 5, featured: !!d.featured, isDraft: !!d.isDraft,
+          minOrderQty: d.minOrderQty ?? '', maxOrderQty: d.maxOrderQty ?? '',
           description: d.description || '', ingredients: d.ingredients || '',
           usages: (d.usages || []).join('\n'), seoTitle: d.seoTitle || '', seoDescription: d.seoDescription || '',
         });
@@ -127,6 +128,11 @@ export default function ProductEditor({ product, categories, packTypes, onClose,
   const validate = () => {
     if (!form.name.trim()) return 'Product name is required';
     if (!form.category) return 'Choose a category';
+    const mn = form.minOrderQty === '' ? null : Number(form.minOrderQty);
+    const mx = form.maxOrderQty === '' ? null : Number(form.maxOrderQty);
+    if (mn != null && !(Number.isInteger(mn) && mn >= 1 && mn <= 100)) return 'Min qty per order must be a whole number from 1 to 100';
+    if (mx != null && !(Number.isInteger(mx) && mx >= 1 && mx <= 100)) return 'Max qty per order must be a whole number from 1 to 100';
+    if (mn != null && mx != null && mn > mx) return "Min qty per order can't be more than the max";
     if (!rows.length) return 'Add at least one pack size';
     const seen = new Set();
     for (const r of rows) {
@@ -156,6 +162,8 @@ export default function ProductEditor({ product, categories, packTypes, onClose,
         packType: form.packType || 'PouchPack', badge: form.badge || null, state: form.state || null,
         hsnCode: form.hsnCode || null, gstRate: Number(form.gstRate) || 0,
         featured: form.featured, isDraft: form.isDraft,
+        minOrderQty: form.minOrderQty === '' ? null : Number(form.minOrderQty),
+        maxOrderQty: form.maxOrderQty === '' ? null : Number(form.maxOrderQty),
         description: form.description || null, ingredients: form.ingredients || null,
         usages: form.usages.split('\n').map((u) => u.trim()).filter(Boolean),
         seoTitle: form.seoTitle, seoDescription: form.seoDescription,
@@ -263,6 +271,12 @@ export default function ProductEditor({ product, categories, packTypes, onClose,
                   <select value={form.gstRate} onChange={set('gstRate')} className="input-field" disabled={!!hsnHit}>
                     {lookupOptions(gstSlabs, String(form.gstRate)).map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
                   </select>
+                </Field>
+                <Field label={<>Min qty per order <span className={muted}>(optional)</span></>} hint="Website orders — all pack sizes together. Empty = 1">
+                  <input type="number" inputMode="numeric" min={1} max={100} step={1} value={form.minOrderQty} onChange={set('minOrderQty')} className="input-field" placeholder="1" />
+                </Field>
+                <Field label={<>Max qty per order <span className={muted}>(optional)</span></>} hint="Customer can't add more than this in one order. Empty = no limit (100)">
+                  <input type="number" inputMode="numeric" min={1} max={100} step={1} value={form.maxOrderQty} onChange={set('maxOrderQty')} className="input-field" placeholder="No limit" />
                 </Field>
                 <div className="flex flex-wrap gap-5 sm:col-span-2">
                   <label className="flex cursor-pointer items-center gap-2 text-[13px] text-[color:var(--text-secondary)]">

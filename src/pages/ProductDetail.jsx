@@ -4,12 +4,12 @@ import { motion } from 'framer-motion';
 import { ShoppingCart, Heart, Star, MapPin, Check, Leaf, Shield, ChevronRight, Plus, Minus, Share2, BadgeCheck, Clock } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchProductBySlug, fetchRelatedProducts, fetchProductReviews, fetchMyReview, submitReview } from '@/store/slices/productSlice';
-import { addItem, openDrawer } from '@/store/slices/cartSlice';
+import { addItem, openDrawer, cartQtyOfProduct } from '@/store/slices/cartSlice';
 import { toggleWishlistItem } from '@/store/slices/wishlistSlice';
 import ProductCard from '@/components/ui/ProductCard';
 import { SkProductDetail } from '@/components/ui/Skeleton';
 import toast from 'react-hot-toast';
-import { defaultVariant, toCartItem, prettyCategory, isPurchasable } from '@/utils/product';
+import { defaultVariant, toCartItem, prettyCategory, isPurchasable, qtyLimits, qtyLimitText } from '@/utils/product';
 import { slideFrom } from '@/utils/motion';
 import Tilt from '@/components/ui/Tilt';
 
@@ -26,6 +26,7 @@ export default function ProductDetail() {
   const storeSettings = useAppSelector((s) => s.siteContent?.settings);
   const wishlistItems = useAppSelector((s) => s.wishlist.items);
   const wishlisted = product ? wishlistItems.some((i) => i.id === product.id) : false;
+  const inCart = useAppSelector((s) => (product ? cartQtyOfProduct(s.cart.items, product.id) : 0));
 
   useEffect(() => {
     dispatch(fetchProductBySlug(slug));
@@ -37,7 +38,7 @@ export default function ProductDetail() {
       dispatch(fetchProductReviews(product.id));
       if (isAuthenticated) dispatch(fetchMyReview(product.id));
       setSelectedVariantId(defaultVariant(product)?.id ?? null);
-      setQuantity(1);
+      setQuantity(qtyLimits(product).min);
     }
   }, [dispatch, product?.id, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -67,6 +68,16 @@ export default function ProductDetail() {
   const mrp = variant?.mrp ?? product.mrp;
   const weight = variant?.weight ?? product.weight;
   const inStock = isPurchasable(product, variant);
+  const limits = qtyLimits(product);
+  const limitText = qtyLimitText(product);
+  const room = limits.max - inCart;                       // how many more the cart can take (all pack sizes)
+  const stepMin = Math.max(1, limits.min - inCart);       // first add must reach the minimum
+  const stepMax = Math.max(stepMin, room);
+  const canAdd = () => {
+    if (room <= 0) { toast.error(`You can order at most ${limits.max} of ${product.name} at a time — it's already in your cart`, { style: { borderRadius: '12px' } }); return false; }
+    if (quantity > room) { toast.error(`Only ${room} more of ${product.name} can be added (max ${limits.max} per order)`, { style: { borderRadius: '12px' } }); return false; }
+    return true;
+  };
   const discount = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
   // Rating / count come from approved reviews only (recomputed by the backend on every moderation)
   const reviewCount = Number(product.reviews) || 0;
@@ -76,7 +87,7 @@ export default function ProductDetail() {
   const deliveryDays = storeSettings?.avgDeliveryDays;
 
   const handleAddToCart = () => {
-    if (!inStock) return;
+    if (!inStock || !canAdd()) return;
     dispatch(addItem({ ...toCartItem(product, variant), quantity }));
     toast.success(`${product.name}${weight ? ` (${weight})` : ''} added to cart!`, { icon: '🛒', style: { borderRadius: '12px' } });
     dispatch(openDrawer());
@@ -84,7 +95,8 @@ export default function ProductDetail() {
 
   const handleBuyNow = () => {
     if (!inStock) return;
-    dispatch(addItem({ ...toCartItem(product, variant), quantity }));
+    if (room > 0 && !canAdd()) return;          // already at the max → just go to checkout with the cart as it is
+    if (room > 0) dispatch(addItem({ ...toCartItem(product, variant), quantity }));
     navigate('/checkout');
   };
 
@@ -214,12 +226,17 @@ export default function ProductDetail() {
             <div className="flex items-center gap-4">
               <span className="text-sm font-semibold text-gray-700">Quantity:</span>
               <div className="flex items-center gap-3 bg-gray-100 rounded-xl p-1">
-                <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center hover:bg-brand-green hover:text-white transition-colors"><Minus className="w-4 h-4" /></button>
+                <button onClick={() => setQuantity(Math.max(stepMin, quantity - 1))} disabled={quantity <= stepMin} aria-label="Decrease quantity" className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center hover:bg-brand-green hover:text-white transition-colors disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-current"><Minus className="w-4 h-4" /></button>
                 <span className="w-8 text-center font-bold text-lg">{quantity}</span>
-                <button onClick={() => setQuantity(quantity + 1)} className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center hover:bg-brand-green hover:text-white transition-colors"><Plus className="w-4 h-4" /></button>
+                <button onClick={() => { if (quantity >= stepMax) { toast.error(`Max ${limits.max} of ${product.name} per order`, { style: { borderRadius: '12px' } }); return; } setQuantity(quantity + 1); }} disabled={quantity >= stepMax} aria-label="Increase quantity" className="w-8 h-8 rounded-lg bg-white shadow-sm flex items-center justify-center hover:bg-brand-green hover:text-white transition-colors disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-current"><Plus className="w-4 h-4" /></button>
               </div>
               <span className="text-sm text-gray-500">Total: <strong className="text-brand-green">₹{price * quantity}</strong></span>
             </div>
+            {(limitText || inCart > 0) && (
+              <p className="-mt-3 text-xs text-gray-500">
+                {limitText}{limitText && inCart > 0 ? ' · ' : ''}{inCart > 0 ? `${inCart} already in your cart` : ''}
+              </p>
+            )}
 
             <div className="flex gap-3">
               <button onClick={handleAddToCart} disabled={!inStock} className="flex-1 btn-primary flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">

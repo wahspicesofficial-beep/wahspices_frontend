@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ShoppingCart, Plus, Minus, Trash2, ArrowRight, Package } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { removeItem, updateQuantity, clearCart, applyCoupon, removeCoupon, lineKey, useCartQuote, useStoreSettings } from '@/store/slices/cartSlice';
+import { removeItem, updateQuantity, clearCart, applyCoupon, removeCoupon, lineKey, lineLimits, useCartQuote, useStoreSettings } from '@/store/slices/cartSlice';
 import toast from 'react-hot-toast';
 
 export default function Cart() {
@@ -79,6 +79,7 @@ export default function Cart() {
                   <h3 className="font-body font-semibold text-gray-800 mb-0.5">{item.name}</h3>
                   <p className="text-xs text-gray-400 mb-1">{item.weight}{item.packType ? ` — ${item.packType}` : ''}</p>
                   {item.state && <p className="text-xs text-brand-orange mb-3">📍 {item.state}</p>}
+                  {lineLimits(items, item).text && <p className="text-xs text-gray-500 mb-2">{lineLimits(items, item).text}</p>}
                   {lineIssue(item) && <p className="text-xs text-brand-red mb-2">{lineIssue(item)}</p>}
 
                   <div className="flex items-center justify-between flex-wrap gap-3">
@@ -88,9 +89,9 @@ export default function Cart() {
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="flex items-center gap-2 bg-gray-100 rounded-xl p-1">
-                        <button onClick={() => dispatch(updateQuantity({ key: lineKey(item), quantity: (item.quantity || 1) - 1 }))} className="w-7 h-7 rounded-lg bg-white shadow-sm flex items-center justify-center hover:bg-brand-green hover:text-white transition-colors"><Minus className="w-3 h-3" /></button>
+                        <button onClick={() => dispatch(updateQuantity({ key: lineKey(item), quantity: (item.quantity || 1) - 1 }))} disabled={!lineLimits(items, item).canDec} aria-label="Decrease quantity" className="w-7 h-7 rounded-lg bg-white shadow-sm flex items-center justify-center hover:bg-brand-green hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-current"><Minus className="w-3 h-3" /></button>
                         <span className="w-6 text-center font-bold">{item.quantity || 1}</span>
-                        <button onClick={() => dispatch(updateQuantity({ key: lineKey(item), quantity: (item.quantity || 1) + 1 }))} className="w-7 h-7 rounded-lg bg-white shadow-sm flex items-center justify-center hover:bg-brand-green hover:text-white transition-colors"><Plus className="w-3 h-3" /></button>
+                        <button onClick={() => dispatch(updateQuantity({ key: lineKey(item), quantity: (item.quantity || 1) + 1 }))} disabled={!lineLimits(items, item).canInc} aria-label="Increase quantity" title={lineLimits(items, item).canInc ? undefined : lineLimits(items, item).text || 'Maximum reached'} className="w-7 h-7 rounded-lg bg-white shadow-sm flex items-center justify-center hover:bg-brand-green hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-current"><Plus className="w-3 h-3" /></button>
                       </div>
                       <button onClick={() => dispatch(removeItem(lineKey(item)))} className="text-gray-300 hover:text-brand-red transition-colors p-2"><Trash2 className="w-4 h-4" /></button>
                     </div>

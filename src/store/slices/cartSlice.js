@@ -5,6 +5,7 @@ import api from '@/services/api';
 import { useSiteContent } from '@/content/useSiteContent';
 import { createAction } from '@reduxjs/toolkit';
 import { productsLiveUpdated, refreshQuote } from '@/store/liveCatalog';
+import { qtyLimits } from '@/utils/product';
 
 export const clearPriceNotices = createAction('cart/clearPriceNotices');
 
@@ -137,6 +138,26 @@ export const syncCartWithBackend = createAsyncThunk('cart/sync', async (items, {
   }
 });
 
+// Total quantity of one product across its cart lines (all pack sizes), optionally skipping one line.
+const productTotal = (items, productId, exceptKey) => items
+  .filter((i) => i.id === productId && lineKey(i) !== exceptKey)
+  .reduce((sum, i) => sum + (i.quantity || 1), 0);
+
+/** Quantity of a product already in the cart (all pack sizes) — used by the product card / page for limit messages. */
+export const cartQtyOfProduct = (items, productId) => productTotal(items, productId, null);
+
+/** For a cart line's +/- buttons: can it go up / down within the product's per-order limits, and the hint text. */
+export function lineLimits(items, item) {
+  const { min, max, hasMin, hasMax } = qtyLimits(item);
+  const total = productTotal(items, item.id, null);
+  const q = item.quantity || 1;
+  return {
+    canInc: total < max,
+    canDec: q > 1 && total > min,
+    text: hasMin || hasMax ? [hasMin && `Min ${min}`, hasMax && `Max ${max}`].filter(Boolean).join(' · ') + ' per order' : null,
+  };
+}
+
 const cartSlice = createSlice({
   name: 'cart',
   initialState: {
@@ -158,10 +179,17 @@ const cartSlice = createSlice({
       const key = lineKey(line);
       const qty = Math.max(1, addQty || 1);
       const existing = state.items.find((i) => lineKey(i) === key);
+      // admin limits per order: all pack sizes of the product count together (the server checks the same)
+      const { min, max } = qtyLimits(line);
+      const others = productTotal(state.items, line.id, key);
+      const room = max - others;
       if (existing) {
-        existing.quantity = (existing.quantity || 1) + qty;
-      } else {
-        state.items.push({ ...line, cartKey: key, quantity: qty });
+        existing.minQty = line.minQty ?? null;
+        existing.maxQty = line.maxQty ?? null;
+        existing.quantity = Math.max(1, Math.min((existing.quantity || 1) + qty, room));
+      } else if (room > 0) {
+        const first = Math.min(Math.max(qty, min - others), room);
+        state.items.push({ ...line, cartKey: key, quantity: Math.max(1, first) });
       }
       saveLocalCart(state.items);
     },
@@ -180,7 +208,9 @@ const cartSlice = createSlice({
         if (quantity <= 0) {
           state.items = state.items.filter((i) => lineKey(i) !== key);
         } else {
-          item.quantity = quantity;
+          const { min, max } = qtyLimits(item);
+          const others = productTotal(state.items, item.id, key);
+          item.quantity = Math.max(1, Math.min(Math.max(quantity, min - others), max - others));
         }
       }
       saveLocalCart(state.items);
@@ -214,6 +244,8 @@ const cartSlice = createSlice({
               item.price = price;
             }
             if (mrp != null) item.mrp = mrp;
+            if ('minOrderQty' in live) item.minQty = live.minOrderQty ?? null;
+            if ('maxOrderQty' in live) item.maxQty = live.maxOrderQty ?? null;
           }
         }
         if (touched) {
