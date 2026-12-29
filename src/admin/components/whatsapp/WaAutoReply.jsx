@@ -251,7 +251,7 @@ export default function WaAutoReply() {
                 onFocus={() => setFocus({ kind: 'keyword', index: i })}>
                 <div className="flex flex-wrap items-center gap-2">
                   <Toggle checked={k.enabled} onChange={(v) => patch((c) => { c.keywords[i].enabled = v; })} label={`Keyword reply ${i + 1} on/off`} />
-                  <input className="input-field h-8 min-w-[200px] flex-1 text-[13px]" placeholder="price, rate, kitne ka" value={k.words}
+                  <input className="input-field h-8 min-w-[200px] flex-1 text-[13px]" placeholder="price, rate, price list" value={k.words}
                     onChange={(e) => patch((c) => { c.keywords[i].words = e.target.value; })} />
                   <select className="input-field h-8 w-40 text-[12.5px]" value={k.match} onChange={(e) => patch((c) => { c.keywords[i].match = e.target.value; })}>
                     <option value="contains">Message contains</option>

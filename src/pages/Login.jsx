@@ -167,7 +167,7 @@ export default function Login() {
                   </div>
                 </div>
                 <p className="text-center text-sm text-gray-600 mb-6">
-                  <span className="font-medium text-gray-800">{maskedEmail}</span> pe 6-digit OTP bheja gaya hai. Apna email inbox check karo.
+                  We have sent a 6-digit OTP to <span className="font-medium text-gray-800">{maskedEmail}</span>. Please check your email inbox.
                 </p>
                 <form onSubmit={handleVerifyOtp} className="space-y-6">
                   <div>
