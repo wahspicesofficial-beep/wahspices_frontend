@@ -13,6 +13,7 @@ import ScrollToTopButton from '@/components/ui/ScrollToTopButton';
 import SiteContentGate from '@/components/layout/SiteContentGate';
 import NotificationsProvider from '@/components/notifications/NotificationsProvider';
 import LivePriceNotifier from '@/components/notifications/LivePriceNotifier';
+import FestivalLayer from '@/festival/FestivalLayer';
 
 /* ── Pages are split per route: a visitor downloads only the page they open (and never the admin).
    Home stays in the main bundle so the landing page paints without an extra round trip. ── */
@@ -93,6 +94,7 @@ const AdminPayments = lazyWithRetry(() => import('@/admin/pages/AdminPayments'))
 const AdminWebsiteUsers = lazyWithRetry(() => import('@/admin/pages/AdminWebsiteUsers'));
 const AdminReviews = lazyWithRetry(() => import('@/admin/pages/AdminReviews'));
 const AdminWebsiteContent = lazyWithRetry(() => import('@/admin/pages/AdminWebsiteContent'));
+const AdminFestival = lazyWithRetry(() => import('@/admin/pages/AdminFestival'));
 const AdminRegions = lazyWithRetry(() => import('@/admin/pages/AdminRegions'));
 const AdminShipping = lazyWithRetry(() => import('@/admin/pages/AdminShipping'));
 const AdminFeedback = lazyWithRetry(() => import('@/admin/pages/AdminFeedback'));
@@ -173,6 +175,7 @@ function PublicLayout() {
     <div className="flex flex-col min-h-screen">
       <RouteProgress />
       <ScrollToTop />
+      <FestivalLayer />
       <Header />
       <CartDrawer />
       <ScrollToTopButton />
@@ -279,6 +282,7 @@ export default function App() {
           <Route path="reviews"        element={<AdminReviews />} />
           {/* Website */}
           <Route path="content"        element={<AdminWebsiteContent />} />
+          <Route path="festival"       element={<AdminFestival />} />
           <Route path="regions"        element={<AdminRegions />} />
           <Route path="feedback"       element={<AdminFeedback />} />
           <Route path="messages"       element={<AdminMessages />} />

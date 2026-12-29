@@ -10,6 +10,7 @@ import { fetchRecipesAndKnowledge } from '@/utils/blog';
 import { useSiteContent } from '@/content/useSiteContent';
 import { slideFrom } from '@/utils/motion';
 import { gsap, SplitText, useGSAP, MOTION_OK, countUp } from '@/animation/gsap';
+import { FestivalHeroBadge, FestivalHeroEffect, useFestival } from '@/festival/FestivalLayer';
 
 /* Hero background spice photo from Unsplash */
 const HERO_BG =
@@ -39,6 +40,7 @@ export default function Home() {
   // Testimonials: only real customer feedback the admin has approved + featured (admin → Feedback).
   // No placeholder reviews — the section is hidden until there is at least one.
   const { featuredTestimonials, block } = useSiteContent();
+  const festival = useFestival();
   const hero = useHeroSlides(block('home-hero'), HERO_BG,
     'Sourced from the best spice-growing regions of India. No artificial colors, no preservatives — just pure, bold, authentic flavors for every Indian kitchen.');
   const testimonials = featuredTestimonials
@@ -88,12 +90,15 @@ export default function Home() {
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(10,40,20,0.55) 0%, rgba(10,40,20,0.35) 70%), linear-gradient(to bottom, rgba(15,61,30,0.45) 0%, rgba(15,61,30,0.50) 50%, rgba(15,61,30,0.82) 100%)',
+                'radial-gradient(ellipse at center, rgb(var(--brand-green-dark) / 0.62) 0%, rgb(var(--brand-green-dark) / 0.4) 70%), linear-gradient(to bottom, rgb(var(--brand-green-dark) / 0.45) 0%, rgb(var(--brand-green-dark) / 0.50) 50%, rgb(var(--brand-green-dark) / 0.82) 100%)',
             }}
           />
           {/* Warm bottom vignette */}
           <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-brand-green-dark to-transparent" />
         </div>
+
+        {/* Festival theme effect (fireworks etc.) — only while admin has a festival on */}
+        <FestivalHeroEffect />
 
         <HeroArrows hero={hero} />
 
@@ -105,8 +110,10 @@ export default function Home() {
             transition={{ duration: 0.5 }}
             className="max-w-3xl mx-auto text-white"
           >
+            {/* Festival badge replaces the India badge while a festival theme is on */}
+            <FestivalHeroBadge />
             {/* India badge */}
-            <motion.div
+            {!festival && <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15, duration: 0.6 }}
@@ -116,7 +123,7 @@ export default function Home() {
               <span className="text-sm font-body font-semibold text-green-200 tracking-wide">
                 100% Made in India &nbsp;·&nbsp; 25+ Authentic Varieties
               </span>
-            </motion.div>
+            </motion.div>}
 
             {/* Main heading */}
             <h1

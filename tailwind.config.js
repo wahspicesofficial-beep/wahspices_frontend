@@ -5,17 +5,19 @@ export default {
     extend: {
       colors: {
         brand: {
-          green: '#1a5c2e',
-          'green-light': '#2d8a4e',
-          'green-dark': '#0f3d1e',
+          // Themeable colours read CSS variables (RGB channels, set in index.css :root) so a festival theme can
+          // re-colour the whole site at runtime — see src/festival/. Opacity modifiers (bg-brand-green/10) still work.
+          green: 'rgb(var(--brand-green) / <alpha-value>)',
+          'green-light': 'rgb(var(--brand-green-light) / <alpha-value>)',
+          'green-dark': 'rgb(var(--brand-green-dark) / <alpha-value>)',
           red: '#c8371e',
           'red-light': '#e04a2f',
-          orange: '#f5a623',
-          'orange-light': '#f8bc55',
-          cream: '#fff9f0',
-          'cream-dark': '#f5e8d0',
+          orange: 'rgb(var(--brand-orange) / <alpha-value>)',
+          'orange-light': 'rgb(var(--brand-orange-light) / <alpha-value>)',
+          cream: 'rgb(var(--brand-cream) / <alpha-value>)',
+          'cream-dark': 'rgb(var(--brand-cream-dark) / <alpha-value>)',
           brown: '#6b3c2a',
-          gold: '#d4a017',
+          gold: 'rgb(var(--brand-gold) / <alpha-value>)',
         },
       },
       fontFamily: {

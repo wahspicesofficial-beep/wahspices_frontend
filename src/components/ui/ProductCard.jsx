@@ -254,7 +254,7 @@ export default function ProductCard({ product: initial }) {
               disabled={outOfStock}
               whileTap={outOfStock ? undefined : { scale: 0.88 }}
               className="relative z-30 flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-body font-semibold transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ backgroundColor: (isHovered || justAdded) && !outOfStock ? '#1a5c2e' : '#1a5c2e15', color: (isHovered || justAdded) && !outOfStock ? '#fff' : '#1a5c2e' }}
+              style={{ backgroundColor: (isHovered || justAdded) && !outOfStock ? 'rgb(var(--brand-green))' : 'rgb(var(--brand-green) / 0.08)', color: (isHovered || justAdded) && !outOfStock ? '#fff' : 'rgb(var(--brand-green))' }}
             >
               {/* cart icon flips to a tick for a moment after adding */}
               <AnimatePresence mode="wait" initial={false}>

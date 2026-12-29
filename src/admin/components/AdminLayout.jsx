@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { Building2, Split, HandCoins, Boxes, FileBadge, PieChart } from 'lucide-react';   // Company group
 import { Megaphone, BellRing, MessageCircle } from 'lucide-react';   // Marketing group
-import { Map as MapIcon, Truck } from 'lucide-react';         // Website → Regions
+import { Map as MapIcon, Truck, PartyPopper } from 'lucide-react';         // Website → Regions
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { adminLogout, fetchAdminMe } from '@/store/slices/adminSlice';
 import toast from 'react-hot-toast';
@@ -81,6 +81,7 @@ const ALL_NAV_GROUPS = [
     title: 'Website',
     items: [
       { label: 'Website Content', path: '/admin/content', icon: Globe, module: 'Website' },
+      { label: 'Festival Theme', path: '/admin/festival', icon: PartyPopper, module: 'Website' },
       { label: 'Regions', path: '/admin/regions', icon: MapIcon, module: 'Website' },
       { label: 'Feedback', path: '/admin/feedback', icon: MessageSquareHeart, module: 'Feedback' },
       { label: 'Contact Messages', path: '/admin/messages', icon: Inbox, module: 'Messages' },

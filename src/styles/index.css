@@ -4,6 +4,25 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Brand palette as RGB channels (tailwind.config.js reads these). A festival theme overrides them on <html>. ── */
+:root {
+  --brand-green: 26 92 46;          /* #1a5c2e */
+  --brand-green-light: 45 138 78;   /* #2d8a4e */
+  --brand-green-dark: 15 61 30;     /* #0f3d1e */
+  --brand-orange: 245 166 35;       /* #f5a623 */
+  --brand-orange-light: 248 188 85; /* #f8bc55 */
+  --brand-cream: 255 249 240;       /* #fff9f0 */
+  --brand-cream-dark: 245 232 208;  /* #f5e8d0 */
+  --brand-gold: 212 160 23;         /* #d4a017 */
+}
+html[data-festival] body { transition: background-color .4s ease; }
+/* Light-green text sits on the dark brand sections; under a festival palette those sections change colour,
+   so the text follows the theme's soft tone (falls back to the original greens when a theme doesn't set one). */
+html[data-festival] .text-green-100 { color: rgb(var(--festival-soft-text, 220 252 231)); }
+html[data-festival] .text-green-200 { color: rgb(var(--festival-soft-text, 187 247 208)); }
+html[data-festival] .text-green-300 { color: rgb(var(--festival-soft-text, 134 239 172) / 0.9); }
+html[data-festival] .text-green-400 { color: rgb(var(--festival-soft-text, 74 222 128) / 0.8); }
+
 /* ── Skeleton shimmer ── */
 .sk {
   background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
@@ -17,7 +36,7 @@
 .route-progress {
   position: fixed; top: 0; left: 0; z-index: 10000;
   height: 3px; width: 100%;
-  background: linear-gradient(90deg, #1a5c2e, #d4a017);
+  background: linear-gradient(90deg, rgb(var(--brand-green)), rgb(var(--brand-gold)));
   transform-origin: 0 50%;
   animation: route-progress 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   pointer-events: none;
@@ -233,7 +252,7 @@
 ───────────────────────────────────────── */
 ::-webkit-scrollbar       { width: 5px; }
 ::-webkit-scrollbar-track { background: #f5e8d0; }
-::-webkit-scrollbar-thumb { background: #1a5c2e; border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: rgb(var(--brand-green)); border-radius: 4px; }
 
 /* ─────────────────────────────────────────
    SUBTLE SPICE BACKGROUND PATTERN
@@ -248,9 +267,9 @@
 /* ─────────────────────────────────────────
    SWIPER OVERRIDES
 ───────────────────────────────────────── */
-.swiper-pagination-bullet-active { background: #1a5c2e !important; }
+.swiper-pagination-bullet-active { background: rgb(var(--brand-green)) !important; }
 .swiper-button-next,
-.swiper-button-prev { color: #1a5c2e !important; }
+.swiper-button-prev { color: rgb(var(--brand-green)) !important; }
 
 /* ─────────────────────────────────────────
    FONT-ACCENT — only for the tagline italic
@@ -258,3 +277,19 @@
 .font-accent {
   font-family: 'Dancing Script', cursive;
 }
+
+/* ── Festival themes (src/festival) ── */
+.festival-shine {
+  background: linear-gradient(110deg, transparent 30%, rgb(var(--brand-orange-light) / 0.18) 50%, transparent 70%);
+  background-size: 250% 100%;
+  animation: festival-shine 4.5s ease-in-out infinite;
+}
+@keyframes festival-shine { 0% { background-position: 120% 0; } 60%, 100% { background-position: -120% 0; } }
+.festival-gold-text {
+  background: linear-gradient(90deg, rgb(var(--brand-orange-light)), #fff6d6, rgb(var(--brand-orange)), #fff6d6, rgb(var(--brand-orange-light)));
+  background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: festival-gold 3s linear infinite;
+}
+@keyframes festival-gold { to { background-position: 200% center; } }
+@media (prefers-reduced-motion: reduce) { .festival-shine, .festival-gold-text { animation: none; } }
