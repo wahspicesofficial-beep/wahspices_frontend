@@ -244,8 +244,24 @@ const cartSlice = createSlice({
               item.price = price;
             }
             if (mrp != null) item.mrp = mrp;
-            if ('minOrderQty' in live) item.minQty = live.minOrderQty ?? null;
-            if ('maxOrderQty' in live) item.maxQty = live.maxOrderQty ?? null;
+            item.minQty = live.minOrderQty ?? null;
+            item.maxQty = live.maxOrderQty ?? null;
+          }
+          // the admin lowered the max: trim this product's lines (all pack sizes together) so checkout doesn't fail
+          if (!live.removed) {
+            const { max } = qtyLimits({ minOrderQty: live.minOrderQty, maxOrderQty: live.maxOrderQty });
+            let over = productTotal(state.items, live.id, null) - max;
+            for (let i = state.items.length - 1; over > 0 && i >= 0; i -= 1) {
+              const it = state.items[i];
+              if (it.id !== live.id) continue;
+              const cut = Math.min(over, (it.quantity || 1) - 1);
+              if (cut > 0) { it.quantity -= cut; over -= cut; }
+            }
+            for (let i = state.items.length - 1; over > 0 && i >= 0; i -= 1) {
+              if (state.items[i].id !== live.id) continue;
+              over -= state.items[i].quantity || 1;
+              state.items.splice(i, 1);
+            }
           }
         }
         if (touched) {

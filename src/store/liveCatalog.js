@@ -13,7 +13,7 @@ export const refreshQuote = createAction('cart/refreshQuote');
 
 /**
  * Merge a pushed update into a product we already hold: only the shopper-visible commercial fields change
- * (price, MRP, discount, stock, pack sizes) — descriptions, images, reviews etc. stay as loaded.
+ * (price, MRP, discount, stock, pack sizes, min / max order qty) — descriptions, images, reviews etc. stay as loaded.
  */
 export function applyLive(product, live) {
   if (!product || !live) return product;
@@ -24,6 +24,8 @@ export function applyLive(product, live) {
     mrp: live.mrp,
     discount: live.discount,
     inStock: live.inStock,
+    minOrderQty: live.minOrderQty ?? null,
+    maxOrderQty: live.maxOrderQty ?? null,
     variants: live.variants?.length ? live.variants : product.variants,
   };
 }
