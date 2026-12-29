@@ -160,19 +160,19 @@ export default function ProductCard({ product: initial }) {
             </>
           )}
 
-          <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5">
+          <div className="absolute top-2.5 left-2.5 z-[1] flex flex-col items-start gap-1.5">
             {outOfStock && (
-              <span className="bg-gray-800/85 text-white text-[10px] font-body font-bold px-2 py-0.5 rounded-full shadow">
+              <span className="bg-gray-800/85 text-white inline-flex items-center whitespace-nowrap text-[10px] leading-none font-body font-bold tracking-wide px-2.5 py-1 rounded-full shadow-sm">
                 Out of stock
               </span>
             )}
             {discount > 0 && (
-              <span className="bg-brand-red text-white text-[10px] font-body font-bold px-2 py-0.5 rounded-full shadow">
+              <span className="bg-brand-red text-white inline-flex items-center whitespace-nowrap text-[10px] leading-none font-body font-bold tracking-wide px-2.5 py-1 rounded-full shadow-sm">
                 {discount}% OFF
               </span>
             )}
             {product.badge && (
-              <span className="bg-brand-orange text-white text-[10px] font-body font-bold px-2 py-0.5 rounded-full shadow">
+              <span className="bg-brand-green text-white inline-flex items-center whitespace-nowrap text-[10px] leading-none font-body font-bold tracking-wide px-2.5 py-1 rounded-full shadow-sm">
                 {product.badge}
               </span>
             )}

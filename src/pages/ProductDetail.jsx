@@ -125,7 +125,7 @@ export default function ProductDetail() {
                 </>
               )}
               {discount > 0 && <div className="absolute top-4 left-4 bg-brand-red text-white text-sm font-bold px-3 py-1 rounded-full">{discount}% OFF</div>}
-              {product.badge && <div className="absolute top-4 right-4 bg-brand-orange text-white text-sm font-bold px-3 py-1 rounded-full">{product.badge}</div>}
+              {product.badge && <div className="absolute top-4 right-4 bg-brand-green text-white text-sm font-bold px-3 py-1 rounded-full">{product.badge}</div>}
             </Tilt>
 
             <div className="grid grid-cols-4 gap-3">
