@@ -29,27 +29,25 @@ function useReducedMotion() {
 function TestimonialCard({ t }) {
   return (
     <div className="h-full flex flex-col bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:bg-white/15 transition-all">
-      <div className="flex gap-1 mb-3">
+      <div className="flex gap-1 mb-2">
         {[...Array(t.rating)].map((_, j) => (
           <Star key={j} className="w-4 h-4 text-brand-orange" fill="currentColor" />
         ))}
       </div>
-      <p className="text-green-100 font-body text-sm leading-relaxed mb-5 flex-1">&quot;{t.text}&quot;</p>
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-full bg-brand-orange/30 flex items-center justify-center text-white font-body font-bold text-sm flex-shrink-0">
-            {t.initial}
-          </div>
-          <div>
-            <div className="font-body font-bold text-white text-sm">{t.name}</div>
-            <div className="text-green-400 text-xs font-body">{t.city}</div>
-          </div>
+      {t.product ? (
+        <div className="inline-flex self-start items-center gap-1 bg-brand-orange/20 text-brand-orange font-body font-semibold text-[11px] px-2.5 py-1 rounded-full mb-3">
+          {t.product}
         </div>
-        {t.product ? (
-          <span className="text-[10px] bg-brand-orange/20 text-brand-orange font-body font-semibold px-2 py-1 rounded-full">
-            {t.product}
-          </span>
-        ) : null}
+      ) : null}
+      <p className="text-green-100 font-body text-sm leading-relaxed mb-5 flex-1">&quot;{t.text}&quot;</p>
+      <div className="flex items-center gap-2.5">
+        <div className="w-9 h-9 rounded-full bg-brand-orange/30 flex items-center justify-center text-white font-body font-bold text-sm flex-shrink-0">
+          {t.initial}
+        </div>
+        <div>
+          <div className="font-body font-bold text-white text-sm">{t.name}</div>
+          <div className="text-green-400 text-xs font-body">{t.city}</div>
+        </div>
       </div>
     </div>
   );

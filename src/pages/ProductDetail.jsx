@@ -403,6 +403,8 @@ function ReviewsTab({ product, rating, ratingText, reviewCount, reviews, reviews
 
       {reviews.length > 0 ? (
         <>
+          {/* Once there are several reviews the list scrolls inside a fixed-height box, so the page never grows unbounded */}
+          <div className={reviews.length > 4 ? 'max-h-[30rem] overflow-y-auto rounded-2xl border border-gray-100 p-4 pr-3' : ''}>
           {reviews.map((review) => (
             <div key={review.id} className="border-b border-gray-100 pb-4 mb-4 last:border-0">
               <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -422,6 +424,7 @@ function ReviewsTab({ product, rating, ratingText, reviewCount, reviews, reviews
               )}
             </div>
           ))}
+          </div>
           {reviews.length < reviewsTotal && (
             <div className="text-center">
               <button type="button" onClick={onLoadMore} disabled={reviewsLoading} className="btn-outline text-sm disabled:opacity-50">
