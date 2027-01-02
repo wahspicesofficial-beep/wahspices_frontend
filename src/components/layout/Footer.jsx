@@ -104,7 +104,7 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="container-custom py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-sm text-green-400 font-body text-center sm:text-left">
-            {fill(footer.copyright)}{settings.fssai ? ` | FSSAI Lic. No. ${settings.fssai}` : ''}{settings.udyamNumber ? ` | Udyam Reg. No. ${settings.udyamNumber}` : ''}
+            {fill(footer.copyright)}{settings.gstin ? ` | GSTIN: ${settings.gstin}` : ''}{settings.fssai ? ` | FSSAI Lic. No. ${settings.fssai}` : ''}{settings.udyamNumber ? ` | Udyam Reg. No. ${settings.udyamNumber}` : ''}
           </p>
 
           <div className="flex items-center gap-3">
