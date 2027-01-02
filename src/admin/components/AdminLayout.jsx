@@ -101,6 +101,7 @@ const ALL_NAV_GROUPS = [
     items: [
       { label: 'Analytics', path: '/admin/analytics', icon: TrendingUp, module: 'Analytics' },
       { label: 'Reports', path: '/admin/reports', icon: BarChart2, module: 'Reports' },
+      { label: 'Mandi Prices', path: '/admin/mandi', icon: TrendingUp, module: 'Dashboard' },
       { label: 'Access Control', path: '/admin/access-control', icon: ShieldCheck, module: 'AccessControl' },
       { label: 'Settings', path: '/admin/settings', icon: Settings, module: 'Settings' },
     ],
