@@ -34,6 +34,7 @@ const ALL_NAV_GROUPS = [
       { label: 'Customers', path: '/admin/customers', icon: Contact, module: 'Customers' },
       { label: 'CRM', path: '/admin/crm', icon: Handshake, module: 'Customers' },
       { label: 'Field Sales', path: '/admin/sales-orders', icon: ClipboardList, module: 'FieldSales' },
+      { label: 'B2B / Online', path: '/admin/b2b', icon: ClipboardList, module: 'FieldSales' },
     ],
   },
   {
