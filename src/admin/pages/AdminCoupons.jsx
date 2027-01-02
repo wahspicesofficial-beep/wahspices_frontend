@@ -165,35 +165,62 @@ function CouponForm({ coupon, onClose, onSaved }) {
 
 function CustomerPicker({ selectedIds, picked, setPicked, onChange, couponId }) {
   const [search, setSearch] = useState('');
-  const [results, setResults] = useState([]);
-  // Preload names of already-selected users (on edit).
+  const [all, setAll] = useState([]);          // all customers (shown as a scrollable list)
+  const [results, setResults] = useState([]);  // server search matches
+  const [loading, setLoading] = useState(true);
+
+  // Load all customers once (response shape is { customers, pagination }).
   useEffect(() => {
-    if (!couponId || !selectedIds.length || picked.length) return;
-    api.get('/admin/customers', { params: { limit: 100 } }).then((r) => {
-      const all = r.data?.data?.items || [];
-      setPicked(all.filter((u) => selectedIds.includes(u.id)));
-    }).catch(() => {});
-  }, [couponId, selectedIds, picked.length, setPicked]);
+    api.get('/admin/customers', { params: { limit: 500 } })
+      .then((r) => { setAll(r.data?.data?.customers || []); })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+  // Preload the already-selected users' details (on edit) so their chips show names.
   useEffect(() => {
-    if (!search.trim()) { setResults([]); return; }
-    const t = setTimeout(() => api.get('/admin/customers', { params: { search: search.trim(), limit: 10 } })
-      .then((r) => setResults(r.data?.data?.items || [])).catch(() => {}), 300);
+    if (!couponId || !selectedIds.length || picked.length || !all.length) return;
+    setPicked(all.filter((u) => selectedIds.includes(u.id)));
+  }, [couponId, selectedIds, picked.length, all, setPicked]);
+  // Server search (finds customers beyond the first 500 too).
+  useEffect(() => {
+    if (!search.trim()) { setResults([]); return undefined; }
+    const t = setTimeout(() => api.get('/admin/customers', { params: { search: search.trim(), limit: 50 } })
+      .then((r) => setResults(r.data?.data?.customers || [])).catch(() => {}), 300);
     return () => clearTimeout(t);
   }, [search]);
-  const add = (u) => { if (!selectedIds.includes(u.id)) { const np = [...picked, u]; setPicked(np); onChange(np.map((x) => x.id)); } setSearch(''); setResults([]); };
+
+  const toggle = (u) => {
+    if (selectedIds.includes(u.id)) { const np = picked.filter((x) => x.id !== u.id); setPicked(np); onChange(np.map((x) => x.id)); }
+    else { const np = [...picked, u]; setPicked(np); onChange(np.map((x) => x.id)); }
+  };
   const remove = (id) => { const np = picked.filter((x) => x.id !== id); setPicked(np); onChange(np.map((x) => x.id)); };
+
+  // List to show: search results when searching, else all customers. Selected users always included at the top.
+  const base = search.trim() ? results : all;
+  const merged = [...picked.filter((p) => !base.some((b) => b.id === p.id)), ...base];
+
   return (
     <div className="rounded-md border border-gray-200 p-3">
-      <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search customers by name / phone / email…" className={inputCls} />
-      {results.length > 0 && (
-        <div className="mt-1 max-h-40 overflow-y-auto rounded border">
-          {results.map((u) => <button key={u.id} onClick={() => add(u)} className="block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50">{u.name} <span className="text-gray-400">· {u.phone || u.email}</span></button>)}
+      <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name / phone / email…" className={inputCls} />
+      {picked.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {picked.map((u) => <span key={u.id} className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-xs text-green-800">{u.name}<button type="button" onClick={() => remove(u.id)} className="font-bold">×</button></span>)}
         </div>
       )}
-      <div className="mt-2 flex flex-wrap gap-1">
-        {picked.map((u) => <span key={u.id} className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-xs text-green-800">{u.name}<button onClick={() => remove(u.id)} className="font-bold">×</button></span>)}
-        {picked.length === 0 && <span className="text-xs text-gray-400">No customers selected yet</span>}
+      <div className="mt-2 max-h-56 overflow-y-auto rounded border divide-y">
+        {loading ? <div className="px-3 py-3 text-sm text-gray-400">Loading customers…</div>
+          : merged.length === 0 ? <div className="px-3 py-3 text-sm text-gray-400">No customers found</div>
+            : merged.map((u) => {
+              const on = selectedIds.includes(u.id);
+              return (
+                <button type="button" key={u.id} onClick={() => toggle(u)} className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-gray-50 ${on ? 'bg-green-50' : ''}`}>
+                  <input type="checkbox" readOnly checked={on} className="pointer-events-none" />
+                  <span className="flex-1">{u.name} <span className="text-gray-400">· {u.phone || u.email}</span></span>
+                </button>
+              );
+            })}
       </div>
+      <div className="mt-1 text-xs text-gray-400">{picked.length} selected{all.length ? ` · ${all.length} customers` : ''}</div>
     </div>
   );
 }
