@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import api from '@/services/api';
 import { motion } from 'framer-motion';
 import { ShoppingCart, Plus, Minus, Trash2, ArrowRight, Package } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -10,6 +11,14 @@ export default function Cart() {
   const dispatch = useAppDispatch();
   const { items, couponResult } = useAppSelector((s) => s.cart);
   const [couponCode, setCouponCode] = useState('');
+  const [offers, setOffers] = useState([]);
+  // The signed-in customer's available coupons (ignored silently if not logged in).
+  useEffect(() => { api.get('/coupons').then((r) => setOffers(r.data?.data || [])).catch(() => {}); }, []);
+  const applyOffer = async (code) => {
+    const res = await dispatch(applyCoupon(code));
+    if (applyCoupon.fulfilled.match(res)) toast.success('Coupon applied!', { icon: '🎉', style: { borderRadius: '12px' } });
+    else toast.error(res.payload || 'Invalid coupon code');
+  };
 
   const settings = useStoreSettings();
   const { quote } = useCartQuote();
@@ -150,6 +159,18 @@ export default function Cart() {
                 <input type="text" value={couponCode} onChange={(e) => setCouponCode(e.target.value)} placeholder="Apply coupon code" className="input-field flex-1 text-sm py-2" />
                 <button onClick={handleApplyCoupon} className="btn-outline text-sm px-4 py-2">Apply</button>
               </div>
+              {offers.length > 0 && (
+                <div className="mb-5 space-y-2">
+                  <div className="text-xs font-semibold text-gray-500">Available offers</div>
+                  {offers.map((o) => (
+                    <button key={o.code} onClick={() => applyOffer(o.code)} className="flex w-full items-center gap-2 rounded-lg border border-dashed border-brand-green/60 p-2.5 text-left hover:bg-brand-green/5">
+                      <span className="font-mono text-sm font-bold text-brand-green">{o.code}</span>
+                      <span className="flex-1 text-xs text-gray-600">{o.description || o.summary}</span>
+                      <span className="text-xs font-semibold text-brand-green">APPLY</span>
+                    </button>
+                  ))}
+                </div>
+              )}
 
               <Link to="/checkout" className="btn-primary w-full flex items-center justify-center gap-2 text-center">
                 Proceed to Checkout <ArrowRight className="w-4 h-4" />

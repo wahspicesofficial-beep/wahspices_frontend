@@ -159,6 +159,8 @@ function Composer({ initial, channels, onClose, onSaved }) {
   const [busy, setBusy] = useState(null);
   const [scheduleAt, setScheduleAt] = useState(initial?.scheduledAt ? toLocalInput(initial.scheduledAt) : '');
   const [testTo, setTestTo] = useState('');
+  const [coupons, setCoupons] = useState([]);   // active coupons to pick from (no free-typing invalid codes)
+  useEffect(() => { api.get('/admin/coupons').then((r) => setCoupons((r.data?.data || []).filter((c) => c.isActive))).catch(() => {}); }, []);
   const debounced = useDebounced(f, 600);
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
   const id = initial?.id;
@@ -248,8 +250,12 @@ function Composer({ initial, channels, onClose, onSaved }) {
               </Field>
             </div>
             <div className="grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]">
-              <Field label="Coupon code" hint="Optional; must exist and be active">
-                <input type="text" className="input-field w-full uppercase" maxLength={50} value={f.couponCode} onChange={(e) => set({ couponCode: e.target.value.toUpperCase() })} placeholder="DIWALI20" />
+              <Field label="Coupon" hint="Optional; pick from your active coupons">
+                <select className="input-field w-full" value={f.couponCode} onChange={(e) => set({ couponCode: e.target.value })}>
+                  <option value="">— No coupon —</option>
+                  {coupons.map((c) => <option key={c.id} value={c.code}>{c.code} ({c.discountType === 'percentage' ? `${c.discountValue}%` : `₹${c.discountValue}`}{c.freeDelivery ? ' + free delivery' : ''})</option>)}
+                  {f.couponCode && !coupons.some((c) => c.code === f.couponCode) ? <option value={f.couponCode}>{f.couponCode} (existing)</option> : null}
+                </select>
               </Field>
               <ProductPicker value={f.productIds} onChange={(productIds) => set({ productIds })} />
             </div>

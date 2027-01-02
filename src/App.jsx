@@ -90,6 +90,7 @@ const AdminAccessControl = lazyWithRetry(() => import('@/admin/pages/AdminAccess
 const AdminSalesOrders = lazyWithRetry(() => import('@/admin/pages/AdminSalesOrders'));
 const AdminB2B = lazyWithRetry(() => import('@/admin/pages/AdminB2B'));
 const AdminMandi = lazyWithRetry(() => import('@/admin/pages/AdminMandi'));
+const AdminCoupons = lazyWithRetry(() => import('@/admin/pages/AdminCoupons'));
 const AdminCRM = lazyWithRetry(() => import('@/admin/pages/AdminCRM'));
 const AdminReturns = lazyWithRetry(() => import('@/admin/pages/AdminReturns'));
 const AdminPayments = lazyWithRetry(() => import('@/admin/pages/AdminPayments'));
@@ -261,6 +262,7 @@ export default function App() {
           <Route path="sales-orders"   element={<AdminSalesOrders />} />
           <Route path="b2b"            element={<AdminB2B />} />
           <Route path="mandi"          element={<AdminMandi />} />
+          <Route path="coupons"        element={<AdminCoupons />} />
           {/* Inventory & Production */}
           <Route path="inventory"      element={<AdminInventory />} />
           <Route path="shipping"       element={<AdminShipping />} />

@@ -93,6 +93,7 @@ const ALL_NAV_GROUPS = [
     items: [
       { label: 'Campaigns', path: '/admin/marketing/campaigns', icon: Megaphone, module: 'Marketing' },
       { label: 'Broadcasts', path: '/admin/marketing/broadcasts', icon: BellRing, module: 'Marketing' },
+      { label: 'Coupons', path: '/admin/coupons', icon: Percent, module: 'Marketing' },
       { label: 'WhatsApp', path: '/admin/whatsapp', icon: MessageCircle, module: 'WhatsApp' },
     ],
   },
